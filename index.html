@@ -125,6 +125,7 @@ p{margin:0}
     </button>
     <div class="week" id="week" role="img" aria-label="Routine des 7 derniers jours"></div>
     <p class="week-cap">7 derniers jours. Rond plein : objectif atteint.</p>
+    <a class="hero-link" href="#exercices" data-mod="exercices">Voir tous les exercices</a>
   </section>
 
   <a class="next-rdv" id="home-rdv" href="#medecins" hidden><span class="eyebrow">Prochain rendez-vous</span><b id="home-rdv-when"></b><small id="home-rdv-who"></small></a>
@@ -274,29 +275,6 @@ select.inp{appearance:auto}
     <p class="note"><button class="textlink" id="d-custom" type="button">Choisir les boissons affichées</button></p>
   </section>
 
-  <section id="mictions" data-mod="mictions">
-<style>
-.mi-card{margin-top:0}
-.mi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mi-add{border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:14px 10px;min-height:56px;cursor:pointer;width:100%}
-.mi-add.alt{background:var(--soft);color:var(--ink)}
-.mi-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.mi-item{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:left}
-</style>
-    <h2 class="sh">Mictions</h2>
-    <p class="lead">Un toucher à chaque passage aux toilettes : l'heure se note toute seule. La nuit est comptée avant 06:00 et après 23:00.</p>
-    <div class="card mi-card">
-      <div class="mi-btns" id="mi-a">
-        <button class="mi-add" type="button" data-mic="n">Miction</button>
-        <button class="mi-add alt" type="button" data-mic="u">Avec envie pressante</button>
-      </div>
-      <ul class="mi-list" id="mi-list" hidden></ul>
-      <p class="note" id="mi-sum" hidden></p>
-      <p class="note" id="mi-in" hidden></p>
-      <p class="note" id="mi-msg" role="status" hidden></p>
-    </div>
-  </section>
-
   <section id="habitudes" data-mod="habitudes">
     <h2 class="sh">Habitudes</h2>
     <p class="lead" data-vous="Cochez au fil de la journée.">Coche au fil de la journée.</p>
@@ -436,6 +414,55 @@ select.inp{appearance:auto}
 </section>
 
 <!-- ───────── Progrès ───────── -->
+<!-- ───────── Mictions ───────── -->
+<section id="view-mictions" class="view" hidden>
+<style>
+.mi-card{margin-top:0}
+.mi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mi-add{border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:14px 10px;min-height:64px;cursor:pointer;width:100%}
+.mi-add.alt{background:var(--soft);color:var(--ink)}
+.mi-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.mi-item{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:left}
+.mi-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.mi-day{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 0 6px;display:grid;gap:4px;justify-items:center;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.mi-day[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mi-day .n{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.mi-day .col{width:14px;height:56px;border-radius:7px;background:var(--tint);display:flex;flex-direction:column-reverse;overflow:hidden}
+.mi-day .col i{display:block;background:var(--accent)}
+.mi-day .col i.nt{background:var(--copper)}
+.mi-day .d{font-size:12px;color:var(--muted);font-weight:700}
+.mi-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.mi-leg i{width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block}
+.mi-leg i.nt{background:var(--copper);margin-left:8px}
+.mi-more{display:inline-block;margin-top:14px}
+</style>
+  <div class="daynav">
+    <button class="icon" id="mi-prev" type="button" aria-label="Jour précédent">‹</button>
+    <div class="dt">
+      <h1 class="vh">Mictions</h1>
+      <p class="vsub" id="mi-daysub">&nbsp;</p>
+    </div>
+    <button class="icon" id="mi-next" type="button" aria-label="Jour suivant" disabled>›</button>
+  </div>
+  <p class="lead" style="margin-top:14px">Un toucher à chaque passage aux toilettes : l'heure se note toute seule. La nuit est comptée avant 06:00 et après 23:00.</p>
+  <div class="card mi-card">
+    <div class="mi-btns" id="mi-a">
+      <button class="mi-add" type="button" data-mic="n">Miction</button>
+      <button class="mi-add alt" type="button" data-mic="u">Avec envie pressante</button>
+    </div>
+    <ul class="mi-list" id="mi-list" hidden></ul>
+    <p class="note" id="mi-sum" hidden></p>
+    <p class="note" id="mi-in" hidden></p>
+    <p class="note" id="mi-msg" role="status" hidden></p>
+  </div>
+
+  <h2 class="sh">7 derniers jours</h2>
+  <div class="mi-week" id="mi-week" role="group" aria-label="Mictions des 7 derniers jours"></div>
+  <p class="mi-leg"><i></i>Jour<i class="nt"></i>Nuit<span data-vous="· Touchez un jour pour l'ouvrir.">· Touche un jour pour l'ouvrir.</span></p>
+  <p class="note" id="mi-avg" hidden></p>
+  <a class="textlink mi-more" href="#resume" data-mod="resume">Voir le résumé pour le médecin</a>
+</section>
+
 <section id="view-progres" class="view" hidden>
 <style>
 .badge{font-size:12px;font-weight:700;color:var(--copper);border:1.5px solid currentColor;border-radius:999px;padding:2px 9px;white-space:nowrap}
@@ -708,9 +735,9 @@ select.inp{appearance:auto}
     <label class="sw"><span><b>Habitudes</b><small>La liste à cocher</small></span><input type="checkbox" id="m-habitudes" data-modsw="habitudes" checked></label>
     <label class="sw"><span><b>Bilan du soir</b><small>Gêne, selles, facteurs et note du jour</small></span><input type="checkbox" id="m-bilan" data-modsw="bilan" checked></label>
     <label class="sw"><span><b>Symptômes urinaires</b><small>Levers nocturnes et envies pressantes, dans le bilan</small></span><input type="checkbox" id="m-urinaire" data-modsw="urinaire" checked></label>
-    <label class="sw"><span><b>Calendrier mictionnel</b><small>L'heure de chaque miction, en un toucher</small></span><input type="checkbox" id="m-mictions" data-modsw="mictions" checked></label>
+    <label class="sw"><span><b>Calendrier mictionnel</b><small>Un onglet pour noter chaque miction en un toucher</small></span><input type="checkbox" id="m-mictions" data-modsw="mictions" checked></label>
     <p class="group">Onglets</p>
-    <label class="sw"><span><b>Exercices</b><small>Les exercices minutés, un par un</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
+    <label class="sw"><span><b>Exercices</b><small>La page des exercices minutés, ouverte depuis l'accueil</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
     <label class="sw"><span><b>Progrès</b><small>Le graphique et les comparaisons</small><small id="m-progres-hint" hidden> · nécessite le bilan du soir</small></span><input type="checkbox" id="m-progres" data-modsw="progres" checked></label>
     <label class="sw"><span><b>Médecins</b><small>Coordonnées, rendez-vous, questions, traitements</small></span><input type="checkbox" id="m-medecins" data-modsw="medecins" checked></label>
     <label class="sw"><span><b>Repères</b><small>L'aide-mémoire, ouvert par le marque-page en haut de l'écran</small></span><input type="checkbox" id="m-reperes" data-modsw="reperes" checked></label>
@@ -789,7 +816,7 @@ select.inp{appearance:auto}
 <nav class="tabs" aria-label="Sections">
   <a href="#accueil" data-tab="accueil" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</a>
   <a href="#suivi" data-tab="suivi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.500"/><path d="M9 4h6v3H9zM9 13.500l2 2 4-4"/></svg>Suivi</a>
-  <a href="#exercices" data-tab="exercices"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/></svg>Exercices</a>
+  <a href="#mictions" data-tab="mictions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M12 12.300c1.300 1.600 2.200 2.700 2.200 3.800a2.200 2.200 0 0 1-4.400 0c0-1.100.900-2.200 2.200-3.800z"/></svg>Mictions</a>
   <a href="#progres" data-tab="progres"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-6M11 20V9M16 20v-9M21 20V5"/></svg>Progrès</a>
   <a href="#medecins" data-tab="medecins"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Médecins</a>
 </nav>
@@ -1063,7 +1090,7 @@ select.inp{appearance:auto}
   var DSHOW = { eau: true, gaz: true, tisane: false, lait: false, vegetal: false, eauaro: false, sirop: true, siropsucre: false, cocasc: true, sodazero: false, jus: false, smoothie: false, isoton: false, soda: false, agrumes: false, bierena: false, energie: true, alcool: true, biere: false, vin: false, fort: false };
   var HABITS = ['fibres', 'wc', 'pipi', 'marche', 'pauses', 'souffle', 'etire'];
   var TRANSIT = ['facile', 'difficile', 'aucune'];
-  var VIEWS = ['accueil', 'suivi', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
+  var VIEWS = ['accueil', 'suivi', 'mictions', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
   var MODS = ['routine', 'hydratation', 'conseil', 'boissons', 'habitudes', 'bilan', 'urinaire', 'mictions', 'exercices', 'progres', 'medecins', 'reperes'];
   var ALIAS = { jour: 'suivi', tendances: 'progres' };
   var EX = {
@@ -1302,7 +1329,7 @@ select.inp{appearance:auto}
   function L(tu, vous) { return S.tu ? tu : vous; }
   function modOn(k) {
     var m = S.mods;
-    if (k === 'suivi') return m.boissons || m.habitudes || m.bilan || m.mictions !== false;
+    if (k === 'suivi') return m.boissons || m.habitudes || m.bilan;
     if (k === 'quotidien') return m.hydratation || modOn('suivi');
     if (k === 'progres') return m.progres && m.bilan;
     if (k === 'urinaire') return m.urinaire !== false && m.bilan;
@@ -1670,6 +1697,25 @@ select.inp{appearance:auto}
       : L('Pense à noter aussi tes boissons, juste au-dessus.', 'Pensez à noter aussi vos boissons, juste au-dessus.');
     $('mi-link').hidden = !(modOn('mictions') && st.n);
     $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
+  }
+  /* Les 7 derniers jours : une colonne par jour, la nuit en cuivre sous le jour */
+  function renderMicWeek(t) {
+    var box = $('mi-week'), rows = [], max = 1, ns = [], ni = [], i, d, st;
+    for (i = 6; i >= 0; i--) { d = shift(t, -i); st = micStats(days[d] || blank(d)); rows.push([d, st]); max = Math.max(max, st.n); if (st.n) { ns.push(st.n); ni.push(st.night); } }
+    box.textContent = '';
+    rows.forEach(function (r) {
+      var b = mk('button', 'mi-day'), col = mk('span', 'col'), a, s = r[1];
+      b.type = 'button'; b.dataset.date = r[0]; b.setAttribute('aria-pressed', String(r[0] === cur));
+      b.setAttribute('aria-label', fmtLong(r[0]) + ' : ' + (s.n ? s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '') : 'rien de noté'));
+      b.appendChild(mk('span', 'n', s.n ? String(s.n) : '–'));
+      if (s.night) { a = document.createElement('i'); a.className = 'nt'; a.style.height = (s.night / max * 100) + '%'; col.appendChild(a); }
+      if (s.n - s.night) { a = document.createElement('i'); a.style.height = ((s.n - s.night) / max * 100) + '%'; col.appendChild(a); }
+      b.appendChild(col);
+      b.appendChild(mk('span', 'd', DOW[parse(r[0]).getDay()]));
+      box.appendChild(b);
+    });
+    $('mi-avg').hidden = !ns.length;
+    $('mi-avg').textContent = ns.length ? 'Moyenne des jours notés : ' + fr(avg(ns)) + (avg(ns) >= 2 ? ' mictions' : ' miction') + ', dont ' + fr(avg(ni)) + ' la nuit.' : '';
   }
   function micMsg(s) { var m = $('mi-msg'); m.hidden = !s; m.textContent = s || ''; }
   function openMic(idx, preset) {
@@ -2478,6 +2524,9 @@ select.inp{appearance:auto}
     });
     if (document.activeElement !== $('day-note')) $('day-note').value = x.note || '';
     renderMic(x);
+    $('mi-daysub').textContent = (cur === t ? "Aujourd'hui · " : '') + fmtLong(cur) + (x.demo ? ' · jour fictif' : '');
+    $('mi-next').disabled = cur >= t;
+    renderMicWeek(t);
     $('s-eau').textContent = m.water;
     $('s-rout').textContent = points(x);
     $('s-goal').textContent = S.goal;
@@ -2931,6 +2980,14 @@ select.inp{appearance:auto}
     h = nowHM();
     micEdit(function (x) { x.mic.push({ h: h, v: null, u: u, f: false }); });
     micMsg('Notée à ' + h + L(". Touche l'heure dans la liste pour la corriger.", ". Touchez l'heure dans la liste pour la corriger."));
+  });
+  $('mi-prev').addEventListener('click', function () { micMsg(''); go(-1); });
+  $('mi-next').addEventListener('click', function () { micMsg(''); go(1); });
+  $('mi-week').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-date]');
+    if (!b) return;
+    saveNote(); micMsg('');
+    cur = b.dataset.date; follow = cur === today(); render();
   });
   $('mi-list').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-micidx]');
