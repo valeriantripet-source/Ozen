@@ -618,7 +618,7 @@ select.inp{appearance:auto}
 .goalrow > span:first-child{flex:1;min-width:0}
 .goalrow b{display:block;font-weight:700;line-height:1.25}
 .goalrow small{color:var(--muted);font-size:12.5px}
-#backup-set .wide{margin-top:10px}
+#backup-set .wide,#demo-set .wide{margin-top:10px}
 #remind-set .wide{margin-top:12px}
 #bk-cancel{margin-top:8px}
 .filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -740,6 +740,14 @@ select.inp{appearance:auto}
       <button class="edit" id="bk-cancel" type="button">Annuler</button>
     </div>
     <p class="note" id="bk-msg" role="status" hidden></p>
+  </div>
+
+  <div class="card" id="demo-set">
+    <h3>Données de test</h3>
+    <p class="lead" data-vous="Remplissez les 14 derniers jours avec des données fictives pour essayer l'appli. Vos vraies saisies ne sont pas touchées.">Remplis les 14 derniers jours avec des données fictives pour essayer l'appli. Tes vraies saisies ne sont pas touchées.</p>
+    <button class="solid wide" id="demo-add" type="button">Ajouter 14 jours fictifs</button>
+    <button class="solid wide ghost" id="demo-remove" type="button" hidden>Retirer les jours fictifs</button>
+    <p class="note" id="demo-msg" role="status" hidden></p>
   </div>
 </section>
 
@@ -1130,6 +1138,7 @@ select.inp{appearance:auto}
       if (v.acts[a] === true && (ACTS_BASE.indexOf(a) >= 0 || /^c_[a-z0-9]{4,24}$/.test(a))) x.acts[a] = true;
     });
     if (typeof v.nuit === 'number' && v.nuit >= 0 && v.nuit <= 5) x.nuit = Math.round(v.nuit);
+    if (v.demo === true) x.demo = true;
     if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= (old ? 2 : 5)) x.urg = old ? Math.round(v.urg) * 2 : Math.round(v.urg);
     return x;
   }
@@ -1276,7 +1285,7 @@ select.inp{appearance:auto}
   /* ── Configuration de départ : les cartes des réglages sont prêtées à l'écran de bienvenue, puis rendues ── */
   var wStep = 1, W_STEPS = 5, W_SLOTS = { 2: ['routine-set'], 3: ['drinks-set'], 4: ['mods', 'remind-set'] };
   function restoreCards() {
-    var view = $('view-reglages'), ids = ['routine-set', 'mods', 'drinks-set', 'remind-set', 'backup-set'];
+    var view = $('view-reglages'), ids = ['routine-set', 'mods', 'drinks-set', 'remind-set', 'backup-set', 'demo-set'];
     if (!ids.some(function (id) { return $(id).parentNode !== view; })) return;
     ids.forEach(function (id) { view.appendChild($(id)); });
   }
@@ -2080,6 +2089,53 @@ select.inp{appearance:auto}
   function minutes(q) { var s = 0; q.forEach(function (k) { s += EX[k].secs; }); return Math.max(1, Math.round(s / 60)); }
   function sumPts(q) { var p = 0; q.forEach(function (k) { p += EX[k].pts; }); return p; }
 
+  /* ── Données de test : 14 jours fictifs, marqués pour pouvoir être retirés ── */
+  var DEMO = {
+    gene: [4, 4, 3, 4, 3, 3, 2, 3, 2, 2, 1, 2, 1, 1], selles: [4, 3, 3, 4, 2, 3, 2, 2, 1, 2, 1, 1, 0, 1],
+    urg: [4, 3, 4, 3, 3, 2, 3, 2, 2, 1, 2, 1, 1, 0], nuit: [3, 2, 3, 2, 2, 2, 1, 2, 1, 1, 1, 0, 1, 0],
+    full: [0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1],
+    alc: { 1: 2, 4: 1, 8: 2 }, velo: { 2: 1, 6: 1, 9: 1 }, stress: { 0: 1, 3: 1, 7: 1 },
+    notes: { 2: 'Sortie vélo de 40 km, gêne en soirée.', 6: 'Journée de bureau, peu bougé.', 11: 'Routine le matin, bonne journée.' }
+  };
+  function demoAdd() {
+    var t = today(), now = Date.now(), n = 0, j, d, x, full, list = [];
+    for (j = 0; j < 14; j++) {
+      d = shift(t, -(14 - j));
+      if (days[d]) continue;
+      full = !!DEMO.full[j];
+      x = blank(d);
+      x.demo = true; x.t = now;
+      x.gene = DEMO.gene[j]; x.selles = DEMO.selles[j]; x.urg = DEMO.urg[j]; x.nuit = DEMO.nuit[j];
+      x.drinks.eau = full ? 5 : 2;
+      if (j % 3 === 0) x.drinks.gaz = 1;
+      if (DEMO.alc[j]) x.drinks.alcool = DEMO.alc[j];
+      if (full) {
+        x.habits = { souffle: true, etire: true, fibres: true, wc: true, pipi: true };
+        if (j % 2) x.habits.marche = true;
+        x.acts = { souffle: true, squat: true, enfant: true, fessiers: true, papillon: true, eau: true };
+      } else if (j % 2) { x.habits = { fibres: true }; x.acts = { souffle2: true, eau: true }; }
+      else x.facteurs.assis = true;
+      if (DEMO.velo[j]) x.facteurs.velo = true;
+      if (DEMO.stress[j]) x.facteurs.stress = true;
+      if (j === 1) x.transit = 'aucune';
+      if (DEMO.notes[j]) x.note = DEMO.notes[j];
+      days[d] = x; unsynced[d] = 1; list.push(d); n++;
+    }
+    saveLocal(); render();
+    if (remote && ready) list.forEach(function (k, i) { setTimeout(function () { flush(k); }, i * 300); });
+    return n;
+  }
+  function demoRemove() {
+    var n = 0;
+    Object.keys(days).forEach(function (d) {
+      if (!days[d].demo) return;
+      delete days[d]; delete unsynced[d]; n++;
+      if (remote && ready) remote.doc(d).delete().then(null, function () {});
+    });
+    saveLocal(); render();
+    return n;
+  }
+
   /* ── Rappel du bilan : visible sur l'accueil dès l'heure choisie, tant que la gêne du jour n'est pas notée ── */
   function remindCheck() {
     var now = new Date(), t = today(), x = days[t];
@@ -2140,7 +2196,8 @@ select.inp{appearance:auto}
 
     /* Suivi */
     $('daytitle').textContent = cur === t ? "Aujourd'hui" : fmtLong(cur);
-    $('daysub').textContent = cur === t ? fmtLong(cur) : (cur === shift(t, -1) ? 'Hier' : 'Jour passé');
+    $('daysub').textContent = (cur === t ? fmtLong(cur) : (cur === shift(t, -1) ? 'Hier' : 'Jour passé')) + (x.demo ? ' · jour fictif' : '');
+    $('demo-remove').hidden = !Object.keys(days).some(function (k) { return days[k].demo; });
     $('next').disabled = cur >= t;
     Array.prototype.forEach.call(document.querySelectorAll('.drink'), function (row) {
       var c = x.drinks[row.dataset.drink] || 0;
@@ -2625,6 +2682,16 @@ select.inp{appearance:auto}
     if (!b) return;
     var v = +b.dataset.urg;
     edit(function (x) { x.urg = x.urg === v ? null : v; });
+  });
+  $('demo-add').addEventListener('click', function () {
+    var n = demoAdd(), m = $('demo-msg');
+    m.hidden = false;
+    m.textContent = n ? nj(n) + (n > 1 ? ' fictifs ajoutés.' : ' fictif ajouté.') + ' Ils portent la mention « jour fictif » dans le suivi.' : "Les 14 derniers jours contiennent déjà des saisies : rien n'a été ajouté.";
+  });
+  $('demo-remove').addEventListener('click', function () {
+    var n = demoRemove(), m = $('demo-msg');
+    m.hidden = false;
+    m.textContent = nj(n) + (n > 1 ? ' fictifs retirés.' : ' fictif retiré.');
   });
   $('rm-on').addEventListener('change', function () { var on = $('rm-on').checked; setSettings(function (s) { s.remind.on = on; }); });
   $('rm-time').addEventListener('change', function () {
