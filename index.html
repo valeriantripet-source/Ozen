@@ -1332,6 +1332,8 @@ select.inp{appearance:auto}
       else o[k] = s.replace(/\s+/g, ' ').trim().slice(0, f[3]);
     });
     if (kind === 'q') o.done = v.done === true;
+    /* « Dr » devant le nom d'un médecin, sauf si un titre y figure déjà */
+    if (kind === 'doc' && o.nom && !/^(dr|dre|docteur|doctoresse|pr|prof|professeur|m|mme|mlle)\b\.?\s/i.test(o.nom + ' ')) o.nom = ('Dr ' + o.nom).slice(0, 80);
     return o;
   }
   function cleanCarnet(v) {
@@ -1504,6 +1506,7 @@ select.inp{appearance:auto}
         if (type === 'num') { inp.min = k === 'pts' ? 1 : 0; inp.max = f[3]; inp.inputMode = 'numeric'; }
       }
       inp.className = 'inp'; inp.id = 'e-' + k;
+      if (kind === 'doc' && k === 'nom') inp.placeholder = '« Dr » est ajouté devant le nom';
       inp.value = item ? (item[k] || (type === 'num' ? '0' : '')) : kind === 'act' ? (k === 'pts' ? '1' : (k === 'mins' ? '0' : '')) : (kind === 'note' && k === 'date' ? today() : (type === 'doc' && docId ? docId : ''));
       box.appendChild(lab); box.appendChild(inp);
       if (!first) first = inp;
