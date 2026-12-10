@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ozen</title>
+<meta name="description" content="Ozen, carnet de bien-être quotidien : routine guidée, suivi et repères.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#183E34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ozen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Plan : espace calme sur une colonne. Ivoire dominant, vert forêt comme couleur de marque (carte du jour, boutons), sauge pour les surfaces, cuivre rare. Titres en serif, interface en grotesque, onglets en bas. */
+:root{--bg:#F5F3EB;--surface:#FCFBF6;--tint:#E7EBE3;--line:#DEDCCF;--ink:#183E34;--muted:#55695F;--accent:#183E34;--accent-ink:#F5F3EB;--soft:#D9E3D8;--copper:#9A6B45;--hero:#183E34;--hero-ink:#F5F3EB;--hero-soft:#2C5347;--hero-accent:#D8AE8B;--ok:#2E7D5B;--warn:#A16A12;--bad:#B4483C;--scrim:rgba(10,22,18,.55);--display:"DM Serif Display",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.wrap{max-width:540px;margin:0 auto;padding:env(safe-area-inset-top) 18px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 2px}
+.top-r{display:flex;align-items:center;gap:8px;min-width:0}
+.brand{display:flex;align-items:center;gap:8px}
+.mark{flex:none;width:30px;height:30px;border-radius:8px}
+.gear{cursor:pointer;padding:0;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:1px solid var(--line);background:var(--surface)}
+.gear .ic{width:22px;height:22px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.sync{font-size:12px;color:var(--muted);text-align:right}
+.sync[data-state="err"],.sync[data-state="slow"]{color:var(--warn)}
+.vh{font-size:clamp(34px,10.5vw,42px);line-height:1.05;letter-spacing:-.01em;margin-top:6px}
+.vh::first-letter{text-transform:uppercase}
+.vsub{color:var(--muted);font-size:15px;margin-top:4px}
+.sh{font-size:27px;line-height:1.1;margin-top:30px}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 12px}
+</style>
+<header class="top">
+  <span class="brand"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" style="fill:var(--hero)"/><ellipse cx="256" cy="262" rx="140" ry="154" style="fill:var(--hero-ink)"/><ellipse cx="256" cy="262" rx="68" ry="143" style="fill:var(--hero)"/><path d="M256 208c18 30 32 48 32 66a32 32 0 0 1-64 0c0-18 14-36 32-66z" style="fill:var(--hero-accent)"/></svg><span class="eyebrow">Ozen</span></span>
+  <span class="top-r"><span class="sync" id="sync" role="status" data-state="local">Sur cet appareil</span><button class="gear" type="button" id="rep-open" data-mod="reperes" aria-label="Repères"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button><a class="gear" href="#reglages" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></a></span>
+</header>
+
+<main>
+
+<!-- ───────── Accueil ───────── -->
+<section id="view-accueil" class="view">
+<style>
+.hero{position:relative;overflow:hidden;margin-top:18px;background:var(--hero);color:var(--hero-ink);border-radius:26px;padding:22px 20px 20px}
+.hero .eyebrow{color:var(--hero-ink);opacity:.75}
+.hero h2{font-size:clamp(30px,9.4vw,38px);line-height:1.08;margin-top:10px;max-width:11em}
+.hero > p{opacity:.85;margin-top:10px}
+.ripple{position:absolute;top:0;right:0;width:150px;height:150px;fill:none;stroke:var(--hero-ink);stroke-width:1;opacity:.13;pointer-events:none}
+.hero-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.hero-row b{font-weight:700}
+.pill{background:var(--hero-soft);color:var(--hero-accent);font-weight:700;font-size:14px;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--hero-soft);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--hero-accent);transition:width .4s ease}
+.start{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px 14px 14px 16px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;min-height:68px}
+.start span{flex:1;min-width:0}
+.start b{display:block;font-weight:700;font-size:17px;line-height:1.25}
+.start small{color:var(--muted);font-size:14px}
+.start .play{width:28px;height:28px;fill:currentColor;stroke:none}
+.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin-top:14px}
+.qt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--tint);border-radius:22px;padding:16px;min-width:0;color:var(--ink);text-decoration:none}
+.qt .ic{color:var(--muted);width:28px;height:28px}
+.qt b{font-size:18px;font-weight:700;margin-top:8px;line-height:1.2}
+.qv{font-size:26px;font-weight:800;line-height:1.2;margin-top:6px}
+.qt small{color:var(--muted);font-size:13.5px}
+.mini{margin-top:10px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:9px 14px;min-height:40px;cursor:pointer}
+.go-link{margin-top:10px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.tip{margin-top:14px;background:var(--line);border-radius:22px;padding:16px 18px}
+.tip b{font-size:17px;font-weight:700}
+.tip p{color:var(--muted);margin-top:4px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;opacity:.75}
+.wd i{width:22px;height:22px;border-radius:50%;border:2px solid var(--hero-soft)}
+.wd[data-s="1"] i{border-color:var(--hero-accent)}
+.wd[data-s="2"] i{border-color:var(--hero-accent);background:var(--hero-accent)}
+.wd.now{opacity:1}
+.wd.now small{color:var(--hero-accent)}
+.wd small{font-size:11px}
+.week-cap{font-size:12px;opacity:.7;margin-top:8px}
+.hero-link{display:block;margin-top:8px;background:none;border:0;padding:8px 0 2px;color:var(--hero-accent);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.next-rdv{display:flex;flex-direction:column;gap:2px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:18px;padding:12px 16px;text-decoration:none;color:var(--ink)}
+.next-rdv b{display:block;font-size:17px;font-weight:700}
+.next-rdv b::first-letter{text-transform:uppercase}
+.next-rdv small{color:var(--muted)}
+.glasses{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;width:100%}
+.glass{height:46px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:12px}
+.glass svg{width:28px;height:34px;fill:transparent;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;transition:fill .15s}
+.glass[aria-pressed="true"] svg{fill:var(--accent);stroke:var(--accent)}
+</style>
+  <h1 class="vh" id="hello">Bonjour !</h1>
+  <p class="vsub" data-vous="Prenez un moment pour vous.">Prends un moment pour toi.</p>
+  <a class="next-rdv" id="home-remind" href="#suivi" hidden><span class="eyebrow">Bilan du soir</span><b data-vous="C'est l'heure de noter votre journée">C'est l'heure de noter ta journée</b><small>Deux touches suffisent.</small></a>
+
+  <section class="hero" aria-label="Routine du jour" data-mod="routine">
+    <svg class="ripple" viewBox="0 0 150 150" aria-hidden="true"><circle cx="150" cy="0" r="34"/><circle cx="150" cy="0" r="58"/><circle cx="150" cy="0" r="82"/><circle cx="150" cy="0" r="106"/><circle cx="150" cy="0" r="130"/></svg>
+    <span class="eyebrow" data-vous="Votre journée">Ta journée</span>
+    <h2 data-vous="Votre équilibre, à votre rythme.">Ton équilibre, à ton rythme.</h2>
+    <p>Chaque petite habitude compte.</p>
+    <div class="hero-row"><b>Routine quotidienne</b><span class="pill num" id="r-pill">0 / 10 points</span></div>
+    <div class="bar" id="r-bar" role="progressbar" aria-label="Routine quotidienne" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
+    <button class="start" id="r-start" type="button">
+      <svg class="ic play" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 6.2 6 3.8-6 3.8z"/></svg>
+      <span><b id="r-title">Commencer ma routine</b><small id="r-sub">Environ 12 min · encore 10 points</small></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <div class="week" id="week" role="img" aria-label="Routine des 7 derniers jours"></div>
+    <p class="week-cap">7 derniers jours. Rond plein : objectif atteint.</p>
+  </section>
+
+  <a class="next-rdv" id="home-rdv" href="#medecins" hidden><span class="eyebrow">Prochain rendez-vous</span><b id="home-rdv-when"></b><small id="home-rdv-who"></small></a>
+
+  <div data-mod="quotidien">
+  <h2 class="sh">Mon quotidien</h2>
+  <div class="duo">
+    <div class="qt" data-mod="hydratation">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4 6 7 6 10.5a6 6 0 0 1-12 0C6 10 8.500 7 12 3z"/></svg>
+      <b>Hydratation</b>
+      <span class="qv num"><span id="q-eau">0</span> / 6</span>
+      <small>verres aujourd'hui</small>
+      <div class="glasses" id="glasses" role="group" aria-label="Verres d'eau bus"><button class="glass" type="button" data-glass="1" aria-pressed="false" aria-label="Verre 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button><button class="glass" type="button" data-glass="2" aria-pressed="false" aria-label="Verre 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button><button class="glass" type="button" data-glass="3" aria-pressed="false" aria-label="Verre 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button><button class="glass" type="button" data-glass="4" aria-pressed="false" aria-label="Verre 4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button><button class="glass" type="button" data-glass="5" aria-pressed="false" aria-label="Verre 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button><button class="glass" type="button" data-glass="6" aria-pressed="false" aria-label="Verre 6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 18H7.6z"/></svg></button></div>
+    </div>
+    <a class="qt" href="#suivi" data-mod="suivi">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.500"/><path d="M9 4h6v3H9zM9 13.500l2 2 4-4"/></svg>
+      <b>Mon suivi</b>
+      <span class="qv" id="q-suivi">À faire</span>
+      <small id="q-suivi-sub">Boissons, habitudes, bilan</small>
+      <span class="go-link">Ouvrir</span>
+    </a>
+  </div>
+  </div>
+
+  <aside class="tip" data-mod="conseil">
+    <b>Un conseil pour aujourd'hui</b>
+    <p id="tip">La régularité compte davantage que la perfection. Avance à ton rythme.</p>
+  </aside>
+</section>
+
+<!-- ───────── Suivi ───────── -->
+<section id="view-suivi" class="view" hidden>
+<style>
+.daynav{display:flex;align-items:center;gap:10px;margin-top:6px}
+.daynav .dt{flex:1;min-width:0}
+.daynav .vh{margin-top:0}
+.icon{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;font-size:20px;line-height:1}
+.icon:disabled{opacity:.35;cursor:default}
+.summary{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600}
+.tile .v{font-size:14px;color:var(--muted);white-space:nowrap;font-weight:600}
+.tile .v b{font-size:25px;color:var(--ink);font-weight:800}
+.tile .u{font-size:11px;color:var(--muted)}
+.charge{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.charge-bar{display:flex;gap:4px}
+.charge-bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.charge[data-level="1"] i:nth-child(1){background:var(--ok)}
+.charge[data-level="2"] i:nth-child(-n+2){background:var(--warn)}
+.charge[data-level="3"] i{background:var(--bad)}
+.charge p{margin-top:8px;font-size:14px}
+.charge p span{color:var(--muted)}
+.group{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px}
+.rows{display:grid;gap:6px}
+.drink{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:16px;padding:6px 6px 6px 12px;min-height:54px}
+.drink[data-lvl="0"]{border-left-color:var(--ok)}
+.drink[data-lvl="2"]{border-left-color:var(--warn)}
+.drink[data-lvl="3"]{border-left-color:var(--bad)}
+.drink.on{background:var(--soft)}
+.dn{flex:1;min-width:0}
+.dn b{display:block;font-weight:700;line-height:1.25}
+.dn small{color:var(--muted);font-size:12.5px}
+.step{display:flex;align-items:center;gap:2px;flex:none}
+.sb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;cursor:pointer}
+.sb.plus{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sb:disabled{opacity:.35;cursor:default}
+.cnt{min-width:28px;text-align:center;font-weight:800;font-size:18px}
+.habit{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 12px;min-height:58px}
+.habit:has(input:checked){background:var(--soft);border-color:transparent}
+.hl{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.hl input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.ht{min-width:0}
+.ht b{display:block;font-weight:700;line-height:1.25}
+.ht small{color:var(--muted);font-size:12.5px}
+.go{flex:none;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:8px 13px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;min-height:40px}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.scale button{height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-weight:800;font-size:19px;cursor:pointer}
+.scale button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.sub{font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+label.sub{display:block}
+.note a{color:var(--ink);font-weight:700}
+textarea.inp{resize:vertical;min-height:64px;line-height:1.4}
+select.inp{appearance:auto}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+</style>
+  <div class="daynav">
+    <button class="icon" id="prev" type="button" aria-label="Jour précédent">‹</button>
+    <div class="dt">
+      <h1 class="vh" id="daytitle">Aujourd'hui</h1>
+      <p class="vsub" id="daysub">&nbsp;</p>
+    </div>
+    <button class="icon" id="next" type="button" aria-label="Jour suivant" disabled>›</button>
+  </div>
+
+  <section class="summary" aria-label="Résumé du jour">
+    <div class="tile" data-mod="boissons"><span class="k">Eau</span><span class="v num"><b id="s-eau">0</b> / 6</span><span class="u">verres de 25 cl</span></div>
+    <div class="tile" data-mod="routine"><span class="k">Routine</span><span class="v num"><b id="s-rout">0</b> / <span id="s-goal">10</span></span><span class="u">points</span></div>
+    <div class="tile" data-mod="habitudes"><span class="k">Habitudes</span><span class="v num"><b id="s-hab">0</b> / 7</span><span class="u">cochées</span></div>
+  </section>
+  <div class="charge" id="charge" data-level="1" data-mod="boissons">
+    <div class="charge-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p><b id="charge-label">Charge irritante : calme.</b> <span id="charge-hint">Rien d'irritant noté pour l'instant.</span></p>
+  </div>
+
+  <section id="boissons" data-mod="boissons">
+    <h2 class="sh">Boissons</h2>
+    <p class="lead" data-vous="Touchez + à chaque verre. La couleur à gauche indique le niveau d'irritation.">Touche + à chaque verre. La couleur à gauche indique le niveau d'irritation.</p>
+    <div class="dgroup">
+    <p class="group">Sans souci</p>
+    <div class="rows">
+      <div class="drink" data-drink="eau" data-lvl="0"><span class="dn"><b>Eau plate</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une eau plate" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une eau plate">+</button></span></div>
+      <div class="drink" data-drink="gaz" data-lvl="0"><span class="dn"><b>Eau gazeuse</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une eau gazeuse" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une eau gazeuse">+</button></span></div>
+      <div class="drink" data-drink="tisane" data-lvl="0"><span class="dn"><b>Tisane</b><small>1 tasse</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une tisane" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une tisane">+</button></span></div>
+      <div class="drink" data-drink="lait" data-lvl="0"><span class="dn"><b>Lait</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un lait" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un lait">+</button></span></div>
+      <div class="drink" data-drink="vegetal" data-lvl="0"><span class="dn"><b>Boisson végétale</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une boisson végétale" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une boisson végétale">+</button></span></div>
+    </div>
+    </div>
+    <div class="dgroup">
+    <p class="group">À doser</p>
+    <div class="rows">
+      <div class="drink" data-drink="eauaro" data-lvl="1"><span class="dn"><b>Eau aromatisée</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une eau aromatisée" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une eau aromatisée">+</button></span></div>
+      <div class="drink" data-drink="sirop" data-lvl="1"><span class="dn"><b>Sirop zéro</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un sirop zéro" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un sirop zéro">+</button></span></div>
+      <div class="drink" data-drink="siropsucre" data-lvl="1"><span class="dn"><b>Sirop sucré</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un sirop sucré" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un sirop sucré">+</button></span></div>
+      <div class="drink" data-drink="cocasc" data-lvl="1"><span class="dn"><b>Coca zéro sans caféine</b><small>canette de 33 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un Coca zéro sans caféine" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un Coca zéro sans caféine">+</button></span></div>
+      <div class="drink" data-drink="sodazero" data-lvl="1"><span class="dn"><b>Limonade zéro</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une limonade zéro" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une limonade zéro">+</button></span></div>
+      <div class="drink" data-drink="jus" data-lvl="1"><span class="dn"><b>Jus de fruits</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un jus de fruits" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un jus de fruits">+</button></span></div>
+      <div class="drink" data-drink="smoothie" data-lvl="1"><span class="dn"><b>Smoothie</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un smoothie" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un smoothie">+</button></span></div>
+      <div class="drink" data-drink="isoton" data-lvl="1"><span class="dn"><b>Boisson isotonique</b><small>50 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une boisson isotonique" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une boisson isotonique">+</button></span></div>
+    </div>
+    </div>
+    <div class="dgroup">
+    <p class="group">À limiter</p>
+    <div class="rows">
+      <div class="drink" data-drink="soda" data-lvl="2"><span class="dn"><b>Limonade sucrée</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une limonade sucrée" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une limonade sucrée">+</button></span></div>
+      <div class="drink" data-drink="agrumes" data-lvl="2"><span class="dn"><b>Jus d'agrumes</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un jus d'agrumes" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un jus d'agrumes">+</button></span></div>
+      <div class="drink" data-drink="bierena" data-lvl="2"><span class="dn"><b>Bière sans alcool</b><small>33 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une bière sans alcool" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une bière sans alcool">+</button></span></div>
+      <div class="drink" data-drink="energie" data-lvl="3"><span class="dn"><b>Boisson énergisante</b><small>canette de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une boisson énergisante" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une boisson énergisante">+</button></span></div>
+      <div class="drink" data-drink="alcool" data-lvl="3"><span class="dn"><b>Alcool</b><small>1 verre</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un verre d'alcool" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un verre d'alcool">+</button></span></div>
+      <div class="drink" data-drink="biere" data-lvl="3"><span class="dn"><b>Bière</b><small>33 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une bière" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une bière">+</button></span></div>
+      <div class="drink" data-drink="vin" data-lvl="3"><span class="dn"><b>Vin</b><small>1 verre</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un verre de vin" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un verre de vin">+</button></span></div>
+      <div class="drink" data-drink="fort" data-lvl="3"><span class="dn"><b>Spiritueux ou cocktail</b><small>1 verre</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un spiritueux ou un cocktail" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un spiritueux ou un cocktail">+</button></span></div>
+    </div>
+    </div>
+    <p class="note"><button class="textlink" id="d-custom" type="button">Choisir les boissons affichées</button></p>
+  </section>
+
+  <section id="habitudes" data-mod="habitudes">
+    <h2 class="sh">Habitudes</h2>
+    <p class="lead" data-vous="Cochez au fil de la journée.">Coche au fil de la journée.</p>
+    <div class="rows">
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-fibres" data-habit="fibres"><span class="ht"><b>Fibres aux repas</b><small>Légumes, fruits, légumineuses, avoine</small></span></label></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-wc" data-habit="wc"><span class="ht"><b>Toilettes sans pousser</b><small>Dès que l'envie vient, pieds sur un tabouret</small></span></label></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-pipi" data-habit="pipi"><span class="ht"><b>Uriner sans forcer</b><small>Prendre son temps, assis si possible</small></span></label></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-marche" data-habit="marche"><span class="ht"><b>30 minutes de marche</b><small>Bon pour le transit et le bassin</small></span></label></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-pauses" data-habit="pauses"><span class="ht"><b>Pauses debout</b><small>Se lever au moins une fois par heure</small></span></label></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-souffle" data-habit="souffle"><span class="ht"><b>Respiration ventrale</b><small>5 minutes, lentement</small></span></label><button class="go" type="button" data-run="souffle">Lancer</button></div>
+      <div class="habit"><label class="hl"><input type="checkbox" id="h-etire" data-habit="etire"><span class="ht"><b>Étirements du bassin</b><small>Squat profond, posture de l'enfant</small></span></label><button class="go" type="button" data-run="squat,enfant">Lancer</button></div>
+    </div>
+  </section>
+
+  <section id="bilan" data-mod="bilan">
+    <h2 class="sh">Bilan du soir</h2>
+    <p class="lead" data-vous="Deux touches suffisent pour voir ce qui vous fait du bien.">Deux touches suffisent pour voir ce qui te fait du bien.</p>
+    <p class="sub" id="gene-label">Gêne ressentie aujourd'hui</p>
+    <div class="scale" id="gene" role="group" aria-labelledby="gene-label">
+      <button type="button" data-gene="0" aria-pressed="false">0</button>
+      <button type="button" data-gene="1" aria-pressed="false">1</button>
+      <button type="button" data-gene="2" aria-pressed="false">2</button>
+      <button type="button" data-gene="3" aria-pressed="false">3</button>
+      <button type="button" data-gene="4" aria-pressed="false">4</button>
+      <button type="button" data-gene="5" aria-pressed="false">5</button>
+    </div>
+    <div class="ends"><span>aucune</span><span>forte</span></div>
+    <p class="sub" id="transit-label">Transit</p>
+    <div class="chips" id="transit" role="group" aria-labelledby="transit-label">
+      <button type="button" data-transit="facile" aria-pressed="false">Selle facile</button>
+      <button type="button" data-transit="difficile" aria-pressed="false">Selle difficile</button>
+      <button type="button" data-transit="aucune" aria-pressed="false">Pas de selle</button>
+    </div>
+    <div data-mod="urinaire">
+      <p class="sub" id="nuit-label">Levers nocturnes pour uriner, la nuit dernière</p>
+      <div class="scale" id="nuit" role="group" aria-labelledby="nuit-label">
+        <button type="button" data-nuit="0" aria-pressed="false">0</button>
+        <button type="button" data-nuit="1" aria-pressed="false">1</button>
+        <button type="button" data-nuit="2" aria-pressed="false">2</button>
+        <button type="button" data-nuit="3" aria-pressed="false">3</button>
+        <button type="button" data-nuit="4" aria-pressed="false">4</button>
+        <button type="button" data-nuit="5" aria-pressed="false" aria-label="5 ou plus">5+</button>
+      </div>
+      <p class="sub" id="urg-label">Envies pressantes aujourd'hui</p>
+      <div class="chips" id="urg" role="group" aria-labelledby="urg-label">
+        <button type="button" data-urg="0" aria-pressed="false">Aucune</button>
+        <button type="button" data-urg="1" aria-pressed="false">Quelques-unes</button>
+        <button type="button" data-urg="2" aria-pressed="false">Fréquentes</button>
+      </div>
+    </div>
+    <p class="sub" id="fact-label">Facteurs du jour</p>
+    <div class="chips" id="facteurs" role="group" aria-labelledby="fact-label">
+      <button type="button" data-fact="velo" aria-pressed="false">Vélo</button>
+      <button type="button" data-fact="assis" aria-pressed="false">Longtemps assis</button>
+      <button type="button" data-fact="stress" aria-pressed="false">Stress</button>
+    </div>
+    <label class="sub" for="day-note">Note du jour</label>
+    <textarea class="inp" id="day-note" rows="2" maxlength="280" placeholder="Facultatif"></textarea>
+  </section>
+</section>
+
+<!-- ───────── Exercices ───────── -->
+<section id="view-exercices" class="view" hidden>
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}
+.card h3{font-size:21px;line-height:1.15}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.ex{display:flex;align-items:center;gap:12px}
+.ex > div{flex:1;min-width:0}
+.ex p{color:var(--muted);font-size:14px;margin-top:3px}
+.dur{font-size:12.5px;font-weight:700;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+.full{background:var(--tint);border-color:transparent}
+.okb{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.textlink{background:none;border:0;padding:6px 0 0;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.solid{flex:none;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:10px 16px;min-height:42px;cursor:pointer;white-space:nowrap}
+</style>
+  <h1 class="vh">Exercices</h1>
+  <p class="vsub" data-vous="Chaque activité faite rapporte des points pour votre objectif du jour.">Chaque activité faite rapporte des points pour ton objectif du jour.</p>
+  <div class="card full ex">
+    <div><span class="dur num" id="x-rt-dur">Environ 12 min</span><h3>Ma routine</h3><p id="x-rt-sub"></p><button class="textlink" id="x-rt-custom" type="button">Personnaliser</button></div>
+    <button class="solid" id="x-rt-start" type="button">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="souffle">
+    <div><span class="dur num">5 minutes · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration ventrale</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
+    <button class="go" type="button" data-run="souffle">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="souffle2">
+    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration courte</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
+    <button class="go" type="button" data-run="souffle2">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="squat">
+    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Squat profond tenu</h3><p data-vous="Pieds à plat, dos long, coudes entre les genoux. Tenez-vous à un meuble si besoin.">Pieds à plat, dos long, coudes entre les genoux. Tiens-toi à un meuble si besoin.</p></div>
+    <button class="go" type="button" data-run="squat">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="enfant">
+    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Posture de l'enfant</h3><p data-vous="À genoux, front vers le sol, bras devant. Respirez dans le bas du dos.">À genoux, front vers le sol, bras devant. Respire dans le bas du dos.</p></div>
+    <button class="go" type="button" data-run="enfant">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="fessiers">
+    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des fessiers</h3><p data-vous="Sur le dos, cheville posée sur le genou opposé, ramenez la jambe vers vous. Changez de côté à mi-parcours.">Sur le dos, cheville posée sur le genou opposé, ramène la jambe vers toi. Change de côté à mi-parcours.</p></div>
+    <button class="go" type="button" data-run="fessiers">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="papillon">
+    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des adducteurs</h3><p data-vous="Assis, plantes de pieds jointes, laissez les genoux descendre vers le sol sans forcer.">Assis, plantes de pieds jointes, laisse les genoux descendre vers le sol sans forcer.</p></div>
+    <button class="go" type="button" data-run="papillon">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="repos">
+    <div><span class="dur num">3 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Relâchement allongé</h3><p data-vous="Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâchez le bassin à chaque expiration.">Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâche le bassin à chaque expiration.</p></div>
+    <button class="go" type="button" data-run="repos">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="pause">
+    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Pause active</h3><p data-vous="Levez-vous, marchez et étirez-vous pendant deux minutes.">Lève-toi, marche et étire-toi pendant deux minutes.</p></div>
+    <button class="go" type="button" data-run="pause">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="marche">
+    <div><span class="dur num">dans la journée · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Marche de 30 minutes</h3><p data-vous="À faire dans la journée, à votre rythme. Touchez « C'est fait » au retour.">À faire dans la journée, à ton rythme. Touche « C'est fait » au retour.</p></div>
+    <button class="go" type="button" data-run="marche">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="eau">
+    <div><span class="dur num">1 verre · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Un verre d'eau</h3><p data-vous="Buvez-le tranquillement, par petites gorgées.">Bois-le tranquillement, par petites gorgées.</p></div>
+    <button class="go" type="button" data-run="eau">Lancer</button>
+  </div>
+  <div id="x-custom"></div>
+  <p class="note" data-vous="Allez jusqu'à une tension agréable, jamais jusqu'à la douleur.">Va jusqu'à une tension agréable, jamais jusqu'à la douleur.</p>
+</section>
+
+<!-- ───────── Progrès ───────── -->
+<section id="view-progres" class="view" hidden>
+<style>
+.badge{font-size:12px;font-weight:700;color:var(--copper);border:1.5px solid currentColor;border-radius:999px;padding:2px 9px;white-space:nowrap}
+#chart svg{display:block;width:100%;height:auto}
+.ax{fill:var(--muted);font:10px var(--body)}
+.ax.cap{fill:var(--ink);font-weight:700;font-size:11px}
+.ax.end{text-anchor:end}
+.ax.mid{text-anchor:middle}
+.ax.now{fill:var(--ink);font-weight:800}
+.grid{stroke:var(--line);stroke-width:1}
+.ln{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.pt{fill:var(--ink)}
+.pt.last{fill:var(--copper);stroke:var(--surface);stroke-width:2}
+.bar-c{fill:var(--muted);opacity:.55}
+.bar-r{fill:var(--copper)}
+.icon.sm{width:38px;height:38px;font-size:18px}
+#cal-title::first-letter{text-transform:uppercase}
+.cal-dow,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{font-size:11px;font-weight:700;color:var(--muted);text-align:center;margin:4px 0}
+.cal button,.cal span{aspect-ratio:1;border-radius:10px;position:relative;display:grid;place-items:center;padding:0}
+.cal button{border:1px solid var(--line);background:var(--bg);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.cal button:disabled{opacity:.35;cursor:default}
+.cal button[data-g]{border-color:transparent}
+.cal button[data-g="0"]{background:var(--soft)}
+.cal button[data-g="1"]{background:color-mix(in srgb,var(--bad) 20%,var(--surface))}
+.cal button[data-g="2"]{background:color-mix(in srgb,var(--bad) 37%,var(--surface))}
+.cal button[data-g="3"]{background:color-mix(in srgb,var(--bad) 54%,var(--surface))}
+.cal button[data-g="4"]{background:color-mix(in srgb,var(--bad) 72%,var(--surface));color:var(--bg)}
+.cal button[data-g="5"]{background:var(--bad);color:var(--bg)}
+.cal button.today{outline:2px solid var(--ink);outline-offset:1px}
+.cal button i{position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--copper)}
+.cal button[data-g="4"] i,.cal button[data-g="5"] i{background:var(--bg)}
+.linkbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px;min-height:48px}
+#res-body h3{margin-top:16px}
+#res-body h3:first-child{margin-top:0}
+.wide + .wide{margin-top:8px}
+.back{display:inline-block;margin-top:8px;color:var(--muted);font-weight:700;text-decoration:none;font-size:14px}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+#insight p + p{margin-top:8px}
+</style>
+  <h1 class="vh">Progrès</h1>
+  <p class="vsub">Les 14 derniers jours</p>
+  <section class="summary" aria-label="Chiffres clés">
+    <div class="tile"><span class="k">Jours notés</span><span class="v num"><b id="t-jours">0</b></span><span class="u">au total</span></div>
+    <div class="tile"><span class="k">Gêne</span><span class="v num"><b id="t-gene">–</b> / 5</span><span class="u">moyenne 7 jours</span></div>
+    <div class="tile"><span class="k">Objectif</span><span class="v num"><b id="t-rout">0</b> / 7</span><span class="u">jours à l'objectif</span></div>
+  </section>
+  <div class="card">
+    <div class="card-h"><h3>Gêne et habitudes</h3><span class="badge" id="demo">Exemple</span></div>
+    <div id="chart"></div>
+    <p class="note">Barres : habitudes cochées sur 7. Barre cuivrée : objectif de routine atteint ce jour-là.</p>
+    <p class="note" id="demo-note" data-vous="Données d'exemple. Votre graphique les remplace dès que vous avez noté votre gêne 3 jours.">Données d'exemple. Ton graphique les remplace dès que tu as noté ta gêne 3 jours.</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><button class="icon sm" id="cal-prev" type="button" aria-label="Mois précédent">‹</button><h3 id="cal-title">Ce mois-ci</h3><button class="icon sm" id="cal-next" type="button" aria-label="Mois suivant" disabled>›</button></div>
+    <div class="cal-dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal" id="cal"></div>
+    <p class="note" data-vous="Plus la couleur est soutenue, plus la gêne était forte. Point : objectif de routine atteint. Touchez un jour pour l'ouvrir.">Plus la couleur est soutenue, plus la gêne était forte. Point : objectif de routine atteint. Touche un jour pour l'ouvrir.</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Ce qui semble compter</h3></div>
+    <div id="insight"><p>Les comparaisons avec les routines, les habitudes et les facteurs du jour apparaissent ici dès 3 jours dans chaque cas.</p></div>
+    <p class="note" data-vous="Indice à confirmer sur la durée, à montrer à votre médecin si la gêne persiste.">Indice à confirmer sur la durée, à montrer à ton médecin si la gêne persiste.</p>
+  </div>
+  <a class="solid linkbtn" href="#resume">Résumé pour le médecin</a>
+</section>
+
+<!-- ───────── Médecins ───────── -->
+<section id="view-medecins" class="view" hidden>
+<style>
+.med-next{margin-top:16px;background:var(--hero);color:var(--hero-ink);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:3px}
+.med-next .eyebrow{color:var(--hero-accent)}
+.med-next b{display:block;font-family:var(--display);font-weight:400;font-size:25px;line-height:1.15}
+.med-next b::first-letter{text-transform:uppercase}
+.med-next small{opacity:.85;font-size:14px}
+.docc{background:var(--surface);border:1px solid var(--line);border-radius:20px;margin-top:10px;overflow:hidden}
+.docc summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}
+.docc summary::-webkit-details-marker{display:none}
+.docc summary .ic{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.docc details[open] > summary .ic,.docc[open] > summary .ic{transform:rotate(90deg)}
+.docc > summary{padding:14px 14px 14px 16px}
+.docc > summary .body{flex:1;min-width:0}
+.docc > summary b{display:block;font-family:var(--display);font-weight:400;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+.docc > summary small{display:block;color:var(--muted);font-size:13px}
+.docc > summary small.when{margin-top:3px;font-size:12px;font-weight:700;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+.docc-in{padding:0 12px 12px}
+.coord{display:flex;align-items:center;gap:8px;padding:0 4px 12px}
+.coord .body{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.coord .body span{display:block;overflow-wrap:anywhere}
+.sub{border-top:1px solid var(--line)}
+.sub > summary{padding:13px 4px;font-weight:700}
+.sub > summary .body{flex:1;min-width:0}
+.sub > summary i{font-style:normal;font-size:12px;min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center;padding:0 6px;background:var(--tint);color:var(--ink)}
+.sub-in{display:grid;gap:6px;padding:0 0 12px}
+.sub .item{background:var(--bg)}
+.sub .addwide{margin-top:2px;min-height:46px;font-size:14px}
+.list{display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 8px 4px 14px;min-height:60px}
+.open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.open .body{flex:1;min-width:0}
+.open .ic{width:18px;height:18px;color:var(--muted)}
+.item b{display:block;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.item .txt{display:block;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.item.done b{text-decoration:line-through;color:var(--muted)}
+.item.past{opacity:.65}
+.item input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.item small.when{font-size:12.5px;font-weight:700;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+.call{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--ink)}
+.call .ic{width:20px;height:20px}
+.addwide{display:block;width:100%;margin-top:8px;border:1.5px dashed var(--muted);background:transparent;color:var(--ink);border-radius:16px;min-height:52px;font-weight:700;cursor:pointer}
+.edit{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+.empty{color:var(--muted);font-size:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.addwide + .wide{margin-top:8px}
+#view-medecins > .linkbtn{margin-top:8px}
+</style>
+  <h1 class="vh">Médecins</h1>
+  <p class="vsub" data-vous="Tout votre suivi médical au même endroit.">Tout ton suivi médical au même endroit.</p>
+
+  <div class="med-next">
+    <span class="eyebrow">Prochain rendez-vous</span>
+    <b id="med-next-when">Aucun rendez-vous à venir</b>
+    <small id="med-next-who"></small>
+  </div>
+
+  <div id="doc-list"><p class="empty">Ajoute un médecin pour y rattacher ses rendez-vous, questions, notes et traitements.</p></div>
+  <button class="addwide" type="button" data-new="doc">+ Ajouter un médecin</button>
+  <a class="solid linkbtn ghost" href="#resume">Résumé pour le médecin</a>
+
+  <h2 class="sh">Traitements</h2>
+  <p class="lead" data-vous="Notez ici ce qui vous a été prescrit, tel que le médecin l'a indiqué.">Note ici ce qui t'a été prescrit, tel que le médecin l'a indiqué.</p>
+  <div class="list" id="l-med"><p class="empty">Aucun traitement noté.</p></div>
+  <button class="addwide" type="button" data-new="med">+ Ajouter un traitement</button>
+  <button class="solid wide ghost" id="med-pdf" type="button">Exporter mes traitements en PDF</button>
+  <p class="note" id="med-msg" role="status" hidden></p>
+
+  <p class="note" data-vous="Ces informations restent sur cet appareil.">Ces informations restent sur cet appareil.</p>
+</section>
+
+<!-- ───────── Résumé ───────── -->
+<section id="view-resume" class="view" hidden>
+  <a class="back" id="res-back" href="#medecins">‹ Retour</a>
+  <h1 class="vh">Résumé</h1>
+  <p class="vsub">À montrer en consultation</p>
+  <div class="card">
+    <p class="fl" id="res-w-label">Période, en semaines</p>
+    <div class="scale" id="res-weeks" role="group" aria-labelledby="res-w-label">
+      <button type="button" data-w="1" aria-pressed="false">1</button>
+      <button type="button" data-w="2" aria-pressed="false">2</button>
+      <button type="button" data-w="3" aria-pressed="false">3</button>
+      <button type="button" data-w="4" aria-pressed="true">4</button>
+      <button type="button" data-w="5" aria-pressed="false">5</button>
+      <button type="button" data-w="6" aria-pressed="false">6</button>
+    </div>
+    <label class="fl" for="res-doc">Médecin</label>
+    <select class="inp" id="res-doc"><option value="">Tous les médecins</option></select>
+  </div>
+  <div class="card"><div id="res-body"></div></div>
+  <button class="solid wide" id="res-pdf" type="button">Exporter en PDF</button>
+  <button class="solid wide ghost" id="res-copy" type="button">Copier le texte</button>
+  <p class="note" id="res-msg" role="status" hidden></p>
+  <p class="note" data-vous="Résumé de vos propres notes. Il ne remplace pas l'avis du médecin.">Résumé de tes propres notes. Il ne remplace pas l'avis du médecin.</p>
+</section>
+
+<!-- ───────── Réglages ───────── -->
+<section id="view-reglages" class="view" hidden>
+<style>
+.fl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.inp{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 8px;min-height:48px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sw{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+.sw + .sw{border-top:1px solid var(--line)}
+.rt-total + .sw{border-top:0}
+#rt-custom .sw{border-top:1px solid var(--line)}
+#rt-custom .edit{min-height:34px;padding:5px 10px}
+.goalrow{display:flex;align-items:center;gap:12px;padding:2px 0 10px}
+.goalrow > span:first-child{flex:1;min-width:0}
+.goalrow b{display:block;font-weight:700;line-height:1.25}
+.goalrow small{color:var(--muted);font-size:12.5px}
+#backup-set .wide{margin-top:10px}
+#remind-set .wide{margin-top:12px}
+#bk-cancel{margin-top:8px}
+.filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vh-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.sw > span{flex:1;min-width:0}
+.sw b{display:block;font-weight:700;line-height:1.25}
+.sw small{color:var(--muted);font-size:12.5px}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:transform .2s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(20px)}
+.sw input:disabled{opacity:.4;cursor:default}
+.pts{flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--copper);white-space:nowrap}
+.rt-total{font-weight:700;font-size:14px;margin:0 0 6px;padding:10px 12px;border-radius:12px;background:var(--tint)}
+.rt-total[data-ok="0"]{color:var(--warn)}
+</style>
+  <h1 class="vh">Réglages</h1>
+  <p class="vsub" data-vous="Adaptez l'appli à votre usage.">Adapte l'appli à ton usage.</p>
+
+  <div class="card">
+    <h3>Profil</h3>
+    <label class="fl" for="set-name">Prénom</label>
+    <input class="inp" id="set-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Facultatif">
+    <p class="fl" id="set-voice-label">L'appli me dit</p>
+    <div class="seg" id="set-voice" role="group" aria-labelledby="set-voice-label">
+      <button type="button" data-voice="tu" aria-pressed="true">Tu</button>
+      <button type="button" data-voice="vous" aria-pressed="false">Vous</button>
+    </div>
+    <button class="textlink" id="w-restart" type="button">Refaire la configuration de départ</button>
+  </div>
+
+  <div class="card" id="routine-set">
+    <h3>Ma routine</h3>
+    <p class="lead" data-vous="Choisissez votre objectif et vos activités. Chaque activité faite rapporte ses points.">Choisis ton objectif et tes activités. Chaque activité faite rapporte ses points.</p>
+    <div class="goalrow"><span><b>Objectif du jour</b><small>Entre 5 et 20 points</small></span><span class="step"><button class="sb" type="button" id="goal-minus" aria-label="Baisser l'objectif">−</button><span class="cnt num" id="goal-val">10</span><button class="sb plus" type="button" id="goal-plus" aria-label="Monter l'objectif">+</button></span></div>
+    <p class="rt-total" id="rt-total" role="status" data-ok="1"></p>
+    <label class="sw"><span><b>Respiration ventrale</b><small>5 minutes</small></span><em class="pts num">3 points</em><input type="checkbox" id="a-souffle" data-actsw="souffle" checked></label>
+    <label class="sw"><span><b>Respiration courte</b><small>2 minutes</small></span><em class="pts num">1 point</em><input type="checkbox" id="a-souffle2" data-actsw="souffle2"></label>
+    <label class="sw"><span><b>Squat profond tenu</b><small>1 minute</small></span><em class="pts num">1 point</em><input type="checkbox" id="a-squat" data-actsw="squat" checked></label>
+    <label class="sw"><span><b>Posture de l'enfant</b><small>1 minute</small></span><em class="pts num">1 point</em><input type="checkbox" id="a-enfant" data-actsw="enfant" checked></label>
+    <label class="sw"><span><b>Étirement des fessiers</b><small>2 minutes</small></span><em class="pts num">2 points</em><input type="checkbox" id="a-fessiers" data-actsw="fessiers" checked></label>
+    <label class="sw"><span><b>Étirement des adducteurs</b><small>2 minutes</small></span><em class="pts num">2 points</em><input type="checkbox" id="a-papillon" data-actsw="papillon" checked></label>
+    <label class="sw"><span><b>Relâchement allongé</b><small>3 minutes</small></span><em class="pts num">2 points</em><input type="checkbox" id="a-repos" data-actsw="repos"></label>
+    <label class="sw"><span><b>Pause active</b><small>2 minutes</small></span><em class="pts num">1 point</em><input type="checkbox" id="a-pause" data-actsw="pause"></label>
+    <label class="sw"><span><b>Marche de 30 minutes</b><small>Dans la journée</small></span><em class="pts num">3 points</em><input type="checkbox" id="a-marche" data-actsw="marche"></label>
+    <label class="sw"><span><b>Un verre d'eau</b><small>1 verre</small></span><em class="pts num">1 point</em><input type="checkbox" id="a-eau" data-actsw="eau" checked></label>
+    <div id="rt-custom"></div>
+    <button class="addwide" type="button" id="act-add">+ Ajouter une activité personnelle</button>
+  </div>
+
+  <div class="card" id="mods">
+    <h3>Modules</h3>
+    <p class="lead" data-vous="Masquez ce qui ne vous sert pas. Vos données restent conservées.">Masque ce qui ne te sert pas. Tes données restent conservées.</p>
+    <p class="group">Accueil</p>
+    <label class="sw"><span><b>Routine guidée</b><small>La carte du jour, la semaine et le lecteur</small></span><input type="checkbox" id="m-routine" data-modsw="routine" checked></label>
+    <label class="sw"><span><b>Hydratation</b><small>Le compteur de verres d'eau</small></span><input type="checkbox" id="m-hydratation" data-modsw="hydratation" checked></label>
+    <label class="sw"><span><b>Conseil du jour</b><small>Une idée simple chaque jour</small></span><input type="checkbox" id="m-conseil" data-modsw="conseil" checked></label>
+    <p class="group">Suivi</p>
+    <label class="sw"><span><b>Boissons</b><small>Eau, sirop, alcool et charge irritante</small></span><input type="checkbox" id="m-boissons" data-modsw="boissons" checked></label>
+    <label class="sw"><span><b>Habitudes</b><small>La liste à cocher</small></span><input type="checkbox" id="m-habitudes" data-modsw="habitudes" checked></label>
+    <label class="sw"><span><b>Bilan du soir</b><small>Gêne, transit, facteurs et note du jour</small></span><input type="checkbox" id="m-bilan" data-modsw="bilan" checked></label>
+    <label class="sw"><span><b>Symptômes urinaires</b><small>Levers nocturnes et envies pressantes, dans le bilan</small></span><input type="checkbox" id="m-urinaire" data-modsw="urinaire" checked></label>
+    <p class="group">Onglets</p>
+    <label class="sw"><span><b>Exercices</b><small>Les exercices minutés, un par un</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
+    <label class="sw"><span><b>Progrès</b><small>Le graphique et les comparaisons</small><small id="m-progres-hint" hidden> · nécessite le bilan du soir</small></span><input type="checkbox" id="m-progres" data-modsw="progres" checked></label>
+    <label class="sw"><span><b>Médecins</b><small>Coordonnées, rendez-vous, questions, traitements</small></span><input type="checkbox" id="m-medecins" data-modsw="medecins" checked></label>
+    <label class="sw"><span><b>Repères</b><small>L'aide-mémoire, ouvert par le marque-page en haut de l'écran</small></span><input type="checkbox" id="m-reperes" data-modsw="reperes" checked></label>
+  </div>
+
+  <div class="card" id="drinks-set">
+    <h3>Boissons du suivi</h3>
+    <p class="lead" data-vous="Choisissez les boissons affichées dans le suivi. Les saisies déjà faites restent conservées.">Choisis les boissons affichées dans le suivi. Les saisies déjà faites restent conservées.</p>
+    <p class="group">Sans souci</p>
+    <label class="sw"><span><b>Eau plate</b><small>Toujours affichée : elle sert à l'hydratation et à la routine</small></span><input type="checkbox" id="d-eau" data-drinksw="eau" checked disabled></label>
+    <label class="sw"><span><b>Eau gazeuse</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-gaz" data-drinksw="gaz" checked></label>
+    <label class="sw"><span><b>Tisane</b><small>1 tasse</small></span><input type="checkbox" id="d-tisane" data-drinksw="tisane"></label>
+    <label class="sw"><span><b>Lait</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-lait" data-drinksw="lait"></label>
+    <label class="sw"><span><b>Boisson végétale</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-vegetal" data-drinksw="vegetal"></label>
+    <p class="group">À doser</p>
+    <label class="sw"><span><b>Eau aromatisée</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-eauaro" data-drinksw="eauaro"></label>
+    <label class="sw"><span><b>Sirop zéro</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-sirop" data-drinksw="sirop" checked></label>
+    <label class="sw"><span><b>Sirop sucré</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-siropsucre" data-drinksw="siropsucre"></label>
+    <label class="sw"><span><b>Coca zéro sans caféine</b><small>Canette de 33 cl</small></span><input type="checkbox" id="d-cocasc" data-drinksw="cocasc" checked></label>
+    <label class="sw"><span><b>Limonade zéro</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-sodazero" data-drinksw="sodazero"></label>
+    <label class="sw"><span><b>Jus de fruits</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-jus" data-drinksw="jus"></label>
+    <label class="sw"><span><b>Smoothie</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-smoothie" data-drinksw="smoothie"></label>
+    <label class="sw"><span><b>Boisson isotonique</b><small>50 cl</small></span><input type="checkbox" id="d-isoton" data-drinksw="isoton"></label>
+    <p class="group">À limiter</p>
+    <label class="sw"><span><b>Limonade sucrée</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-soda" data-drinksw="soda"></label>
+    <label class="sw"><span><b>Jus d'agrumes</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-agrumes" data-drinksw="agrumes"></label>
+    <label class="sw"><span><b>Bière sans alcool</b><small>33 cl</small></span><input type="checkbox" id="d-bierena" data-drinksw="bierena"></label>
+    <label class="sw"><span><b>Boisson énergisante</b><small>Canette de 25 cl</small></span><input type="checkbox" id="d-energie" data-drinksw="energie" checked></label>
+    <label class="sw"><span><b>Alcool</b><small>1 verre</small></span><input type="checkbox" id="d-alcool" data-drinksw="alcool" checked></label>
+    <label class="sw"><span><b>Bière</b><small>33 cl</small></span><input type="checkbox" id="d-biere" data-drinksw="biere"></label>
+    <label class="sw"><span><b>Vin</b><small>1 verre</small></span><input type="checkbox" id="d-vin" data-drinksw="vin"></label>
+    <label class="sw"><span><b>Spiritueux ou cocktail</b><small>1 verre</small></span><input type="checkbox" id="d-fort" data-drinksw="fort"></label>
+  </div>
+
+  <div class="card" id="remind-set">
+    <h3>Rappel du bilan du soir</h3>
+    <p class="lead" data-vous="Choisissez l'heure à laquelle vous voulez faire votre bilan.">Choisis l'heure à laquelle tu veux faire ton bilan.</p>
+    <label class="sw"><span><b>Me le rappeler</b><small>Un message sur l'accueil à partir de cette heure</small></span><input type="checkbox" id="rm-on"></label>
+    <label class="fl" for="rm-time">Heure du bilan</label>
+    <input class="inp" id="rm-time" type="time" value="20:30">
+    <button class="solid wide" id="rm-ics" type="button">Ajouter le rappel à mon calendrier</button>
+    <p class="note" data-vous="Ozen ne peut pas envoyer de notification quand elle est fermée. Le rappel du calendrier, lui, fait sonner votre téléphone chaque jour à cette heure. Si vous changez l'heure, supprimez l'ancien rappel du calendrier et ajoutez le nouveau.">Ozen ne peut pas envoyer de notification quand elle est fermée. Le rappel du calendrier, lui, fait sonner ton téléphone chaque jour à cette heure. Si tu changes l'heure, supprime l'ancien rappel du calendrier et ajoute le nouveau.</p>
+    <p class="note" id="rm-msg" role="status" hidden></p>
+  </div>
+
+  <div class="card" id="backup-set">
+    <h3>Sauvegarde</h3>
+    <p class="lead" data-vous="Vos données sont gardées sur cet appareil. Enregistrez-les régulièrement dans un fichier pour ne rien perdre et pour changer d'appareil.">Tes données sont gardées sur cet appareil. Enregistre-les régulièrement dans un fichier pour ne rien perdre et pour changer d'appareil.</p>
+    <button class="solid wide" id="bk-export" type="button">Exporter mes données</button>
+    <label class="solid wide ghost filebtn" for="bk-file">Importer une sauvegarde</label>
+    <input class="vh-file" type="file" id="bk-file" accept=".json,application/json">
+    <div id="bk-confirm" hidden>
+      <p class="note" id="bk-info"></p>
+      <button class="solid wide" id="bk-apply" type="button">Confirmer l'import</button>
+      <button class="edit" id="bk-cancel" type="button">Annuler</button>
+    </div>
+    <p class="note" id="bk-msg" role="status" hidden></p>
+  </div>
+</section>
+
+</main>
+
+<style>
+.tabs{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:8px 0 calc(10px + env(safe-area-inset-bottom));margin-top:30px;background:var(--bg);border-top:1px solid var(--line)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:14px;text-decoration:none;color:var(--muted);font-weight:600;font-size:11.5px;min-width:0}
+.tabs a[aria-current="page"]{color:var(--ink);background:var(--soft);font-weight:800}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#accueil" data-tab="accueil" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#suivi" data-tab="suivi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.500"/><path d="M9 4h6v3H9zM9 13.500l2 2 4-4"/></svg>Suivi</a>
+  <a href="#exercices" data-tab="exercices"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/></svg>Exercices</a>
+  <a href="#progres" data-tab="progres"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-6M11 20V9M16 20v-9M21 20V5"/></svg>Progrès</a>
+  <a href="#medecins" data-tab="medecins"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Médecins</a>
+</nav>
+
+</div>
+
+<style>
+.pop{position:fixed;inset:0;z-index:12;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.pop-in{width:100%;max-width:540px;max-height:90%;background:var(--bg);border-radius:26px 26px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:monte .25s ease-out}
+@keyframes monte{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pop-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.pop-h h2{font-size:28px;line-height:1.1}
+.pop-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;padding:0}
+.pop-b{overflow:auto;padding:2px 18px 22px}
+.noscroll,.noscroll body{overflow:hidden}
+.rank{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;counter-reset:r}
+.rank li{counter-increment:r;display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-left:4px solid var(--muted);background:var(--bg);border-radius:10px}
+.rank li::before{content:counter(r);font-weight:800;min-width:18px;color:var(--muted)}
+.rank li[data-lvl="0"]{border-left-color:var(--ok)}
+.rank li[data-lvl="2"]{border-left-color:var(--warn)}
+.rank li[data-lvl="3"]{border-left-color:var(--bad)}
+.rank span{flex:1;min-width:0}
+.rank em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+.fam li{align-items:center}
+.fam li::before{content:none}
+.fam b{display:block;font-weight:700;line-height:1.25}
+.fam small{display:block;color:var(--muted);font-size:13px}
+.tips{margin:6px 0 0;padding-left:18px}
+.tips li + li{margin-top:4px}
+.alert{border-left:4px solid var(--bad)}
+</style>
+<div class="pop" id="reperes-pop" role="dialog" aria-modal="true" aria-labelledby="rep-title" hidden>
+  <div class="pop-in">
+    <div class="pop-h">
+      <h2 id="rep-title">Repères</h2>
+      <button class="pop-x" id="rep-close" type="button" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pop-b" id="rep-body">
+  <div class="card">
+    <h3>Boissons : ce qui peut irriter</h3>
+    <ul class="rank fam">
+      <li data-lvl="0"><span><b>Eau, tisane, lait</b><small>Eau plate ou gazeuse, tisane, lait, boisson végétale</small></span><em>sans souci</em></li>
+      <li data-lvl="1"><span><b>Édulcorants et arômes</b><small>Sirops et limonades zéro, eaux aromatisées</small></span><em>à doser</em></li>
+      <li data-lvl="1"><span><b>Sucre et fruits</b><small>Jus, smoothies, sirops sucrés, boissons isotoniques</small></span><em>à doser</em></li>
+      <li data-lvl="2"><span><b>Acidité</b><small>Jus d'agrumes, limonades sucrées</small></span><em>à limiter</em></li>
+      <li data-lvl="3"><span><b>Alcool</b><small>Bière, vin, spiritueux : diurétique et irritant</small></span><em>à limiter</em></li>
+      <li data-lvl="3"><span><b>Stimulants</b><small>Boissons caféinées et énergisantes</small></span><em>à limiter</em></li>
+    </ul>
+    <p class="note" data-vous="Chacun réagit différemment : le suivi montre ce qui compte pour vous. L'eau reste la meilleure alliée, y compris pour le transit.">Chacun réagit différemment : le suivi montre ce qui compte pour toi. L'eau reste la meilleure alliée, y compris pour le transit.</p>
+  </div>
+
+  <div class="card">
+    <h3>Transit</h3>
+    <ul class="tips">
+      <li>Des fibres chaque jour, et du psyllium si ça ne suffit pas.</li>
+      <li>Aller aux toilettes dès que l'envie vient.</li>
+      <li>Ne pas pousser fort, pieds surélevés sur un tabouret.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Uriner</h3>
+    <ul class="tips">
+      <li>Prendre son temps, sans pousser pour aller plus vite.</li>
+      <li>Ne pas se retenir des heures, ni y aller « au cas où ».</li>
+      <li>La position assise détend mieux le plancher pelvien.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Pression sur la zone</h3>
+    <ul class="tips">
+      <li>Se lever toutes les 45 à 60 minutes.</li>
+      <li>À vélo : selle évidée bien réglée, cuissard rembourré, passages en danseuse.</li>
+      <li>En musculation : expirer pendant l'effort, sans bloquer la respiration.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Détente du plancher pelvien</h3>
+    <ul class="tips">
+      <li>Respiration ventrale lente, 5 minutes par jour.</li>
+      <li>Squat profond tenu, posture de l'enfant, étirement des fessiers et des adducteurs.</li>
+      <li>Bain chaud ou bouillotte quand la gêne monte.</li>
+    </ul>
+  </div>
+  <div class="card alert">
+    <h3>Consulter sans attendre</h3>
+    <ul class="tips">
+      <li>Fièvre.</li>
+      <li>Sang dans les urines ou le sperme.</li>
+      <li>Difficulté à uriner.</li>
+      <li>Douleur marquée.</li>
+    </ul>
+    <p class="note" data-vous="Si la gêne dure malgré ces habitudes, voyez votre médecin ou un urologue. La physiothérapie du plancher pelvien se fait sur ordonnance.">Si la gêne dure malgré ces habitudes, vois ton médecin ou un urologue. La physiothérapie du plancher pelvien se fait sur ordonnance.</p>
+  </div>
+  <p class="note">Repères généraux. Ce carnet ne remplace pas un avis médical.</p>
+      <button class="solid wide" id="rep-close2" type="button">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.player{position:fixed;inset:0;z-index:10;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;padding:24px;overflow:auto}
+.pl{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:360px}
+.pl .eyebrow{color:var(--hero-accent)}
+.pl h2{font-size:32px;line-height:1.1}
+.orb{width:min(56vw,220px);aspect-ratio:1;border-radius:50%;background:var(--hero-soft);border:2px solid var(--hero-accent);transform:scale(.62);margin:6px 0}
+.player.run[data-kind="breath"] .orb{animation:souffle 10s cubic-bezier(.4,0,.6,1) infinite}
+.player.run[data-kind="hold"] .orb{transform:scale(.9);animation:tenir 4s ease-in-out infinite}
+.player[data-kind="tap"] .orb{display:none}
+@keyframes souffle{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+@keyframes tenir{0%,100%{transform:scale(.86)}50%{transform:scale(.94)}}
+.phase{font-family:var(--display);font-size:30px}
+.left{font-size:22px;font-weight:800}
+.hint{opacity:.85;font-size:15px}
+.pl-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.pb{border:1.5px solid var(--hero-soft);background:transparent;color:var(--hero-ink);border-radius:999px;padding:11px 20px;font-weight:700;min-height:46px;cursor:pointer}
+.pb.main{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.player.paused .orb{animation-play-state:paused}
+.plan{list-style:none;margin:6px 0 0;padding:0;width:100%;display:grid;gap:8px;text-align:left;counter-reset:p}
+.plan li{counter-increment:p;display:flex;align-items:center;gap:12px;background:var(--hero-soft);border-radius:16px;padding:12px 14px}
+.plan li::before{content:counter(p);font-family:var(--display);font-size:22px;line-height:1;color:var(--hero-accent);min-width:16px}
+.plan span{flex:1;min-width:0;font-weight:700}
+.plan em{font-style:normal;opacity:.8;font-size:14px;white-space:nowrap}
+</style>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="p-title" data-kind="breath" hidden>
+  <div class="pl" id="p-intro" hidden>
+    <span class="eyebrow">Sommaire</span>
+    <h2 id="p-intro-title" data-vous="Votre routine">Ta routine</h2>
+    <p class="hint" id="p-total">Environ 8 minutes</p>
+    <ol class="plan" id="p-plan"></ol>
+    <div class="pl-btns">
+      <button class="pb main" id="p-go" type="button">Commencer</button>
+      <button class="pb" id="p-close" type="button">Fermer</button>
+    </div>
+    <button class="hero-link" id="p-custom" type="button">Personnaliser ma routine</button>
+  </div>
+  <div class="pl" id="p-run">
+    <span class="eyebrow" id="p-step">Exercice</span>
+    <h2 id="p-title">Respiration ventrale</h2>
+    <div class="orb" aria-hidden="true"></div>
+    <p class="phase" id="p-phase" aria-live="polite">Inspire</p>
+    <p class="left num" id="p-left">5:00</p>
+    <p class="hint" id="p-hint">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p>
+    <div class="pl-btns">
+      <button class="pb main" id="p-done" type="button" hidden>C'est bu</button>
+      <button class="pb main" id="p-pause" type="button">Pause</button>
+      <button class="pb" id="p-skip" type="button">Passer</button>
+      <button class="pb" id="p-stop" type="button">Arrêter</button>
+      <button class="pb" id="p-sound" type="button" aria-pressed="true">Son activé</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.welcome{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:24px 18px 0}
+.wl{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.wl .mark{width:60px;height:60px;border-radius:15px;margin-bottom:14px}
+.wl h2{font-size:40px;line-height:1.05;margin-top:6px}
+.wl .w-step > p{color:var(--muted);margin-top:8px}
+.w-count{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--copper);margin-top:14px}
+.welcome .card{margin-top:14px}
+.welcome .card > h3{display:none}
+.welcome #remind-set > h3{display:block}
+.w-nav{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;margin-top:18px;padding:12px 0 18px;background:var(--bg);border-top:1px solid var(--line)}
+.w-nav .solid{flex:1;min-height:52px;font-size:16px}
+.w-nav .edit{min-height:52px;padding:0 18px;font-size:15px}
+.w-gear{display:flex;align-items:center;gap:14px;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px}
+.w-gear span{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--ink)}
+.w-gear .ic{width:28px;height:28px}
+.w-gear p{flex:1;min-width:0;color:var(--ink)}
+.wide{display:block;width:100%;margin-top:24px;min-height:52px;font-size:16px}
+</style>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="w-title" hidden>
+  <form class="wl" id="w-form">
+    <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" style="fill:var(--hero)"/><ellipse cx="256" cy="262" rx="140" ry="154" style="fill:var(--hero-ink)"/><ellipse cx="256" cy="262" rx="68" ry="143" style="fill:var(--hero)"/><path d="M256 208c18 30 32 48 32 66a32 32 0 0 1-64 0c0-18 14-36 32-66z" style="fill:var(--hero-accent)"/></svg>
+    <span class="eyebrow">Ozen</span>
+    <p class="w-count num" id="w-count">Étape 1 sur 5</p>
+
+    <div class="w-step" data-step="1">
+      <h2 id="w-title">Bienvenue</h2>
+      <p>Quelques choix pour une appli sur mesure dès le départ.</p>
+      <label class="fl" for="w-name">Prénom</label>
+      <input class="inp" id="w-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Facultatif">
+      <p class="fl" id="w-voice-label">L'appli me dit</p>
+      <div class="seg" id="w-voice" role="group" aria-labelledby="w-voice-label">
+        <button type="button" data-voice="tu" aria-pressed="true">Tu</button>
+        <button type="button" data-voice="vous" aria-pressed="false">Vous</button>
+      </div>
+    </div>
+
+    <div class="w-step" data-step="2" hidden>
+      <h2 data-vous="Votre routine">Ta routine</h2>
+      <div id="w-slot-2"></div>
+    </div>
+
+    <div class="w-step" data-step="3" hidden>
+      <h2 data-vous="Vos boissons">Tes boissons</h2>
+      <div id="w-slot-3"></div>
+    </div>
+
+    <div class="w-step" data-step="4" hidden>
+      <h2 data-vous="Vos modules">Tes modules</h2>
+      <div id="w-slot-4"></div>
+    </div>
+
+    <div class="w-step" data-step="5" hidden>
+      <h2>C'est prêt</h2>
+      <div class="w-gear">
+        <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
+        <p data-vous="Vous pourrez modifier tous ces choix à tout moment dans les réglages, en touchant cette icône en haut à droite de l'écran.">Tu pourras modifier tous ces choix à tout moment dans les réglages, en touchant cette icône en haut à droite de l'écran.</p>
+      </div>
+    </div>
+
+    <div class="w-nav">
+      <button class="edit" id="w-back" type="button" hidden>Retour</button>
+      <button class="solid" id="w-next" type="submit">Continuer</button>
+    </div>
+  </form>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:28px 18px}
+.sheet-in{max-width:504px;margin:0 auto}
+.sheet h2{font-size:32px;line-height:1.1}
+.sheet-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+.danger{color:var(--bad);border-color:var(--bad)}
+#e-err{color:var(--bad);font-weight:700}
+</style>
+<div class="sheet" id="editor" role="dialog" aria-modal="true" aria-labelledby="e-title" hidden>
+  <form class="sheet-in" id="e-form">
+    <h2 id="e-title">Ajouter</h2>
+    <div id="e-fields"></div>
+    <p class="note" id="e-err" role="alert" hidden></p>
+    <div class="sheet-btns">
+      <button class="solid" type="submit">Enregistrer</button>
+      <button class="edit" type="button" id="e-cancel">Annuler</button>
+      <button class="edit danger" type="button" id="e-del" hidden>Supprimer</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DRINKS = {
+    eau: { lvl: 0, water: 1 },
+    gaz: { lvl: 0, water: 1 },
+    tisane: { lvl: 0 },
+    lait: { lvl: 0 },
+    vegetal: { lvl: 0 },
+    eauaro: { lvl: 1 },
+    sirop: { lvl: 1 },
+    siropsucre: { lvl: 1 },
+    cocasc: { lvl: 1 },
+    sodazero: { lvl: 1 },
+    jus: { lvl: 1 },
+    smoothie: { lvl: 1 },
+    isoton: { lvl: 1 },
+    soda: { lvl: 2 },
+    agrumes: { lvl: 2 },
+    bierena: { lvl: 2 },
+    energie: { lvl: 3 },
+    alcool: { lvl: 3, alc: 1 },
+    biere: { lvl: 3, alc: 1 },
+    vin: { lvl: 3, alc: 1 },
+    fort: { lvl: 3, alc: 1 },
+    /* anciennes boissons caféinées : conservées dans les données, plus affichées ni comptées */
+    the: { old: 1 }, coca: { old: 1 }, pepsi: { old: 1 }, mate: { old: 1 }, cafe: { old: 1 }, redbull: { old: 1 }, monster: { old: 1 }
+  };
+  /* Boissons que l'on peut afficher ou masquer dans le suivi, avec leur état par défaut */
+  var DSHOW = { eau: true, gaz: true, tisane: false, lait: false, vegetal: false, eauaro: false, sirop: true, siropsucre: false, cocasc: true, sodazero: false, jus: false, smoothie: false, isoton: false, soda: false, agrumes: false, bierena: false, energie: true, alcool: true, biere: false, vin: false, fort: false };
+  var HABITS = ['fibres', 'wc', 'pipi', 'marche', 'pauses', 'souffle', 'etire'];
+  var TRANSIT = ['facile', 'difficile', 'aucune'];
+  var VIEWS = ['accueil', 'suivi', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
+  var MODS = ['routine', 'hydratation', 'conseil', 'boissons', 'habitudes', 'bilan', 'urinaire', 'exercices', 'progres', 'medecins', 'reperes'];
+  var ALIAS = { jour: 'suivi', tendances: 'progres' };
+  var EX = {
+    souffle: { title: "Respiration ventrale", dur: "5 minutes", pts: 3, secs: 300, kind: "breath", hint: ["Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.", "Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes."], habit: "souffle" },
+    souffle2: { title: "Respiration courte", dur: "2 minutes", pts: 1, secs: 120, kind: "breath", hint: ["Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.", "Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes."] },
+    squat: { title: "Squat profond tenu", dur: "1 minute", pts: 1, secs: 60, kind: "hold", hint: ["Pieds à plat, dos long, coudes entre les genoux. Tiens-toi à un meuble si besoin.", "Pieds à plat, dos long, coudes entre les genoux. Tenez-vous à un meuble si besoin."], habit: "etire" },
+    enfant: { title: "Posture de l'enfant", dur: "1 minute", pts: 1, secs: 60, kind: "hold", hint: ["À genoux, front vers le sol, bras devant. Respire dans le bas du dos.", "À genoux, front vers le sol, bras devant. Respirez dans le bas du dos."], habit: "etire" },
+    fessiers: { title: "Étirement des fessiers", dur: "2 minutes", pts: 2, secs: 120, kind: "hold", mid: true, hint: ["Sur le dos, cheville posée sur le genou opposé, ramène la jambe vers toi. Change de côté à mi-parcours.", "Sur le dos, cheville posée sur le genou opposé, ramenez la jambe vers vous. Changez de côté à mi-parcours."], habit: "etire" },
+    papillon: { title: "Étirement des adducteurs", dur: "2 minutes", pts: 2, secs: 120, kind: "hold", hint: ["Assis, plantes de pieds jointes, laisse les genoux descendre vers le sol sans forcer.", "Assis, plantes de pieds jointes, laissez les genoux descendre vers le sol sans forcer."], habit: "etire" },
+    repos: { title: "Relâchement allongé", dur: "3 minutes", pts: 2, secs: 180, kind: "hold", hint: ["Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâche le bassin à chaque expiration.", "Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâchez le bassin à chaque expiration."] },
+    pause: { title: "Pause active", dur: "2 minutes", pts: 1, secs: 120, kind: "hold", hint: ["Lève-toi, marche et étire-toi pendant deux minutes.", "Levez-vous, marchez et étirez-vous pendant deux minutes."], habit: "pauses" },
+    marche: { title: "Marche de 30 minutes", dur: "dans la journée", pts: 3, secs: 0, kind: "tap", hint: ["À faire dans la journée, à ton rythme. Touche « C'est fait » au retour.", "À faire dans la journée, à votre rythme. Touchez « C'est fait » au retour."], habit: "marche", done: "C'est fait" },
+    eau: { title: "Un verre d'eau", dur: "1 verre", pts: 1, secs: 60, kind: "tap", hint: ["Bois-le tranquillement, par petites gorgées.", "Buvez-le tranquillement, par petites gorgées."], done: "C'est bu" }
+  };
+  var ACTS = ["souffle", "souffle2", "squat", "enfant", "fessiers", "papillon", "repos", "pause", "marche", "eau"];
+  var ACTS_BASE = ACTS.slice();
+  var STRETCH = ['squat', 'enfant', 'fessiers', 'papillon'];
+  /* Activités de la routine par défaut : 10 points */
+  var RDEF = { souffle: true, souffle2: false, squat: true, enfant: true, fessiers: true, papillon: true, repos: false, pause: false, marche: false, eau: true };
+  var TIPS = [
+    ['La régularité compte davantage que la perfection. Avance à ton rythme.', 'La régularité compte davantage que la perfection. Avancez à votre rythme.'],
+    ["Un verre d'eau au réveil lance la journée en douceur.", "Un verre d'eau au réveil lance la journée en douceur."],
+    ['Cinq minutes de respiration lente suffisent à relâcher le bassin.', 'Cinq minutes de respiration lente suffisent à relâcher le bassin.'],
+    ['Lève-toi et marche deux minutes chaque heure passée assis.', 'Levez-vous et marchez deux minutes chaque heure passée assis.'],
+    ['Aux toilettes, prends ton temps : rien ne presse.', 'Aux toilettes, prenez votre temps : rien ne presse.'],
+    ['Des fibres à chaque repas, et le transit fait le reste.', 'Des fibres à chaque repas, et le transit fait le reste.'],
+    ["Garde une gourde à portée de main aujourd'hui.", "Gardez une gourde à portée de main aujourd'hui."],
+    ['Une marche de 30 minutes fait du bien au ventre comme à la tête.', 'Une marche de 30 minutes fait du bien au ventre comme à la tête.']
+  ];
+  var LS = 'routine-bassin.v1';
+  var DEMO_G = [3, 3, 4, 2, 3, 2, 2, 3, 1, 2, 1, 1, 2, 1];
+  var DEMO_H = [1, 2, 1, 3, 2, 4, 3, 2, 5, 4, 6, 5, 4, 6];
+  var DEMO_R = [0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1];
+  var FACTS = ['velo', 'assis', 'stress'];
+  var DOW = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  /* Carnet médical : [clé, libellé, type, longueur max, obligatoire] */
+  var KINDS = ['doc', 'rdv', 'q', 'note', 'med'];
+  var FORMS = {
+    doc: { one: 'un médecin', list: 'docs', fields: [['nom', 'Nom', 'text', 80, true], ['spec', 'Spécialité', 'text', 60], ['tel', 'Téléphone', 'tel', 40], ['adr', 'Adresse', 'text', 160]] },
+    rdv: { one: 'un rendez-vous', list: 'rdv', fields: [['date', 'Date', 'date', 10, true], ['heure', 'Heure', 'time', 5], ['doc', 'Médecin', 'doc'], ['motif', 'Motif', 'text', 160]] },
+    q: { one: 'une question', list: 'qs', fields: [['texte', 'Question', 'area', 300, true], ['doc', 'Pour', 'doc']] },
+    note: { one: 'une note', list: 'notes', fields: [['date', 'Date', 'date', 10, true], ['doc', 'Médecin', 'doc'], ['texte', 'Note', 'area', 800, true]] },
+    act: { one: 'une activité', list: null, fields: [['nom', 'Nom', 'text', 40, true], ['pts', 'Points, de 1 à 5', 'num', 5, true], ['mins', 'Minuteur en minutes (0 = sans minuteur)', 'num', 60]] },
+    med: { one: 'un traitement', list: 'meds', fields: [['nom', 'Nom', 'text', 80, true], ['poso', 'Posologie indiquée', 'text', 160], ['debut', 'Depuis le', 'date', 10], ['doc', 'Prescrit par', 'doc'], ['rem', 'Remarque', 'text', 200]] }
+  };
+  var SVG = 'http://www.w3.org/2000/svg';
+
+  var days = {}, unsynced = {};
+  var cur = today(), follow = true;
+  var remote = null, ready = false, timers = {}, busy = {}, again = {};
+  var S = defaults(), sReady = false, sBusy = false, sAgain = false, sDirty = false, welcomeTu = true, nameTimer = null;
+  var C = cleanCarnet(null), cReady = false, cBusy = false, cAgain = false, cDirty = false, noteTimer = null, ed = null, openDocs = {}, openSubs = {}, dl = null, pdfLoad = null;
+  var resWeeks = 4, resDoc = '', calY = new Date().getFullYear(), calM = new Date().getMonth(), bkPending = null, actx = null;
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function today() { return iso(new Date()); }
+  function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+  function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null }; }
+  function cleanNote(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 280); }
+  function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
+  function nj(n) { return n + (n > 1 ? ' jours' : ' jour'); }
+  function newId() { return 'i' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function fr(n) { return n.toFixed(1).replace('.', ','); }
+  function avg(a) { var s = 0, i; for (i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+
+  var longFmt;
+  try { longFmt = new Intl.DateTimeFormat('fr-CH', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { longFmt = null; }
+  function fmtLong(s) { return longFmt ? longFmt.format(parse(s)) : s; }
+  var dateFmt;
+  try { dateFmt = new Intl.DateTimeFormat('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateFmt = null; }
+  function fmtDate(s) { return dateFmt ? dateFmt.format(parse(s)) : s; }
+
+  /* Nettoie un jour lu depuis le stockage : seules les clés et valeurs connues passent. */
+  function sanitize(v, d) {
+    var x = blank(d), k, n;
+    if (!v || typeof v !== 'object') return x;
+    x.t = num(v.t);
+    if (v.drinks && typeof v.drinks === 'object') {
+      for (k in DRINKS) { n = Math.floor(num(v.drinks[k])); if (n > 0) x.drinks[k] = Math.min(n, 99); }
+    }
+    if (v.habits && typeof v.habits === 'object') {
+      HABITS.forEach(function (h) { if (v.habits[h] === true) x.habits[h] = true; });
+    }
+    if (typeof v.gene === 'number' && v.gene >= 0 && v.gene <= 5) x.gene = Math.round(v.gene);
+    if (TRANSIT.indexOf(v.transit) >= 0) x.transit = v.transit;
+    if (v.facteurs && typeof v.facteurs === 'object') FACTS.forEach(function (f) { if (v.facteurs[f] === true) x.facteurs[f] = true; });
+    if (typeof v.note === 'string') x.note = cleanNote(v.note);
+    if (v.acts && typeof v.acts === 'object') Object.keys(v.acts).forEach(function (a) {
+      if (v.acts[a] === true && (ACTS_BASE.indexOf(a) >= 0 || /^c_[a-z0-9]{4,24}$/.test(a))) x.acts[a] = true;
+    });
+    if (typeof v.nuit === 'number' && v.nuit >= 0 && v.nuit <= 5) x.nuit = Math.round(v.nuit);
+    if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= 2) x.urg = Math.round(v.urg);
+    return x;
+  }
+
+  function metrics(x) {
+    var score = 0, water = 0, hab = 0, k, n;
+    for (k in DRINKS) {
+      if (DRINKS[k].old) continue;
+      n = (x.drinks && x.drinks[k]) || 0;
+      score += n * DRINKS[k].lvl;
+      if (DRINKS[k].water) water += n;
+    }
+    HABITS.forEach(function (key) { if (x.habits && x.habits[key]) hab++; });
+    return { score: score, water: water, hab: hab };
+  }
+  function alcCount(x) { var n = 0, k; for (k in DRINKS) if (DRINKS[k].alc) n += (x.drinks[k] || 0); return n; }
+  /* Activités de routine faites ce jour-là : celles terminées dans le lecteur, plus celles que le suivi implique */
+  function doneActs(x) {
+    var a = {}, anyStretch = false;
+    ACTS.forEach(function (k) { if (x.acts && x.acts[k]) a[k] = true; });
+    STRETCH.forEach(function (k) { if (a[k]) anyStretch = true; });
+    if (x.habits.souffle) a.souffle = true;
+    if (x.habits.marche) a.marche = true;
+    if (x.habits.pauses) a.pause = true;
+    if (x.habits.etire && !anyStretch) { a.squat = true; a.enfant = true; }
+    if (metrics(x).water >= 1) a.eau = true;
+    return a;
+  }
+  function points(x) { var a = doneActs(x), p = 0; ACTS.forEach(function (k) { if (a[k]) p += EX[k].pts; }); return p; }
+  function pl(n) { return n + (n > 1 ? ' points' : ' point'); }
+
+  /* ── Réglages : prénom, tutoiement, modules ── */
+  function defaults() { var m = {}; MODS.forEach(function (k) { m[k] = true; }); return { name: '', tu: true, mods: m, drinks: clone(DSHOW), routine: clone(RDEF), goal: 10, sound: true, custom: [], remind: { on: false, time: '20:30' }, done: false, t: 0 }; }
+  function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  /* Activité personnelle : un nom, 1 à 5 points, un minuteur de 0 à 60 minutes */
+  function cleanAct(a) {
+    if (!a || typeof a !== 'object') return null;
+    var nom = cleanName(typeof a.nom === 'string' ? a.nom : '');
+    if (!nom) return null;
+    return {
+      id: typeof a.id === 'string' && /^[a-z0-9]{4,24}$/.test(a.id) ? a.id : newId(),
+      nom: nom,
+      pts: Math.max(1, Math.min(5, Math.round(num(a.pts)) || 1)),
+      mins: Math.max(0, Math.min(60, Math.round(num(a.mins))))
+    };
+  }
+  function findAct(id) { var r = null; S.custom.forEach(function (a) { if (a.id === id) r = a; }); return r; }
+  /* Les activités personnelles rejoignent le catalogue sous la clé c_<id> */
+  function syncCustom() {
+    ACTS = ACTS_BASE.slice();
+    Object.keys(EX).forEach(function (k) { if (k.indexOf('c_') === 0) delete EX[k]; });
+    S.custom.forEach(function (a) {
+      var k = 'c_' + a.id;
+      EX[k] = { title: a.nom, dur: a.mins ? a.mins + (a.mins > 1 ? ' minutes' : ' minute') : 'sans minuteur', pts: a.pts, secs: a.mins * 60, kind: a.mins ? 'hold' : 'tap', hint: ['À ton rythme.', 'À votre rythme.'], done: "C'est fait", custom: true };
+      ACTS.push(k);
+    });
+  }
+  function renderCustom() {
+    var box = $('rt-custom'), cards = $('x-custom');
+    box.textContent = ''; cards.textContent = '';
+    S.custom.forEach(function (a) {
+      var k = 'c_' + a.id, ex = EX[k], lab = mk('label', 'sw'), sp = mk('span'), b = mk('button', 'edit', 'Modifier'), cb = document.createElement('input');
+      sp.appendChild(mk('b', '', a.nom)); sp.appendChild(mk('small', '', ex.dur.charAt(0).toUpperCase() + ex.dur.slice(1)));
+      b.type = 'button'; b.dataset.editact = a.id;
+      cb.type = 'checkbox'; cb.id = 'a-' + k; cb.dataset.actsw = k;
+      lab.appendChild(sp); lab.appendChild(mk('em', 'pts num', pl(a.pts))); lab.appendChild(b); lab.appendChild(cb);
+      box.appendChild(lab);
+      var card = mk('div', 'card ex'), body = mk('div'), go = mk('button', 'go', 'Lancer');
+      card.dataset.ex = k;
+      body.appendChild(mk('span', 'dur num', ex.dur + ' · ' + pl(a.pts)));
+      var ok = mk('span', 'okb', "Fait aujourd'hui"); ok.hidden = true; body.appendChild(ok);
+      body.appendChild(mk('h3', '', a.nom)); body.appendChild(mk('p', '', 'Activité personnelle.'));
+      go.type = 'button'; go.dataset.run = k;
+      card.appendChild(body); card.appendChild(go);
+      cards.appendChild(card);
+    });
+    $('act-add').hidden = S.custom.length >= 10;
+  }
+  function cleanSettings(v) {
+    var s = defaults();
+    if (!v || typeof v !== 'object') return s;
+    s.name = cleanName(typeof v.name === 'string' ? v.name : '');
+    if (v.tu === false) s.tu = false;
+    if (v.mods && typeof v.mods === 'object') MODS.forEach(function (k) { if (v.mods[k] === false) s.mods[k] = false; });
+    if (v.drinks && typeof v.drinks === 'object') Object.keys(DSHOW).forEach(function (k) { if (typeof v.drinks[k] === 'boolean') s.drinks[k] = v.drinks[k]; });
+    s.drinks.eau = true;
+    if (Array.isArray(v.custom)) v.custom.slice(0, 10).forEach(function (a) { var c = cleanAct(a); if (c) s.custom.push(c); });
+    if (v.routine && typeof v.routine === 'object') ACTS_BASE.concat(s.custom.map(function (a) { return 'c_' + a.id; })).forEach(function (k) {
+      if (typeof v.routine[k] === 'boolean') s.routine[k] = v.routine[k];
+    });
+    if (typeof v.goal === 'number' && v.goal >= 5 && v.goal <= 20) s.goal = Math.round(v.goal);
+    if (v.sound === false) s.sound = false;
+    if (v.remind && typeof v.remind === 'object') {
+      s.remind.on = v.remind.on === true;
+      if (typeof v.remind.time === 'string' && /^\d{2}:\d{2}$/.test(v.remind.time)) s.remind.time = v.remind.time;
+    }
+    s.done = v.done === true;
+    s.t = num(v.t);
+    return s;
+  }
+  function L(tu, vous) { return S.tu ? tu : vous; }
+  function modOn(k) {
+    var m = S.mods;
+    if (k === 'suivi') return m.boissons || m.habitudes || m.bilan;
+    if (k === 'quotidien') return m.hydratation || modOn('suivi');
+    if (k === 'progres') return m.progres && m.bilan;
+    if (k === 'urinaire') return m.urinaire !== false && m.bilan;
+    if (k === 'resume') return m.medecins !== false || modOn('progres');
+    return m[k] !== false;
+  }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function applySettings() {
+    syncCustom(); renderCustom();
+    each('[data-vous]', function (n) {
+      if (!n.hasAttribute('data-tutoie')) n.setAttribute('data-tutoie', n.textContent);
+      n.textContent = S.tu ? n.getAttribute('data-tutoie') : n.getAttribute('data-vous');
+    });
+    each('[data-mod]', function (n) { n.hidden = !modOn(n.dataset.mod); });
+    each('.tabs a', function (a) { a.hidden = !modOn(a.dataset.tab); });
+    MODS.forEach(function (k) { $('m-' + k).checked = S.mods[k] !== false; });
+    Object.keys(DSHOW).forEach(function (k) { $('d-' + k).checked = !!S.drinks[k]; });
+    each('.drink', function (n) { n.hidden = !S.drinks[n.dataset.drink]; });
+    each('.dgroup', function (n) { n.hidden = !n.querySelector('.drink:not([hidden])'); });
+    var total = 0;
+    ACTS.forEach(function (k) { $('a-' + k).checked = !!S.routine[k]; if (S.routine[k]) total += EX[k].pts; });
+    $('rm-on').checked = S.remind.on;
+    if (document.activeElement !== $('rm-time')) $('rm-time').value = S.remind.time;
+    $('goal-val').textContent = S.goal;
+    $('goal-minus').disabled = S.goal <= 5; $('goal-plus').disabled = S.goal >= 20;
+    $('rt-total').dataset.ok = total >= S.goal ? 1 : 0;
+    $('rt-total').textContent = total >= S.goal
+      ? L('Ta routine : ', 'Votre routine : ') + pl(total) + '. Objectif de ' + S.goal + ' atteint.'
+      : L('Ta routine : ', 'Votre routine : ') + pl(total) + '. ' + L('Ajoute ', 'Ajoutez ') + pl(S.goal - total) + ' pour atteindre ' + S.goal + '.';
+    $('m-progres').disabled = !S.mods.bilan;
+    $('m-progres-hint').hidden = !!S.mods.bilan;
+    if (document.activeElement !== $('set-name')) $('set-name').value = S.name;
+    each('#set-voice button', function (b) { b.setAttribute('aria-pressed', String((b.dataset.voice === 'tu') === S.tu)); });
+    $('res-back').href = modOn('medecins') ? '#medecins' : '#progres';
+    if (S.done) restoreCards();
+    $('welcome').hidden = S.done;
+    greet(); route(); render(); renderCarnet();
+  }
+  /* ── Configuration de départ : les cartes des réglages sont prêtées à l'écran de bienvenue, puis rendues ── */
+  var wStep = 1, W_STEPS = 5, W_SLOTS = { 2: ['routine-set'], 3: ['drinks-set'], 4: ['mods', 'remind-set'] };
+  function restoreCards() {
+    var view = $('view-reglages'), ids = ['routine-set', 'mods', 'drinks-set', 'remind-set', 'backup-set'];
+    if (!ids.some(function (id) { return $(id).parentNode !== view; })) return;
+    ids.forEach(function (id) { view.appendChild($(id)); });
+  }
+  function showStep(n) {
+    wStep = n;
+    each('.w-step', function (st) { st.hidden = +st.dataset.step !== n; });
+    if (W_SLOTS[n]) W_SLOTS[n].forEach(function (id) { $('w-slot-' + n).appendChild($(id)); });
+    $('w-count').textContent = 'Étape ' + n + ' sur ' + W_STEPS;
+    $('w-back').hidden = n === 1;
+    $('w-next').textContent = n === W_STEPS ? 'Commencer' : 'Continuer';
+    $('welcome').scrollTop = 0;
+  }
+  function startWizard() {
+    welcomeTu = S.tu;
+    $('w-name').value = S.name;
+    each('#w-voice button', function (b) { b.setAttribute('aria-pressed', String((b.dataset.voice === 'tu') === welcomeTu)); });
+    showStep(1);
+  }
+  function setSettings(fn) {
+    fn(S); S.t = Date.now(); sDirty = true;
+    saveLocal(); applySettings(); flushSettings();
+  }
+  function flushSettings() {
+    if (!remote || !sReady || !sDirty) return;
+    if (sBusy) { sAgain = true; return; }
+    sBusy = true;
+    var body = clone(S), sent = body.t;
+    body.kind = 'reglages';
+    remote.doc('reglages').set(body).then(function () {
+      if (S.t === sent) { sDirty = false; saveLocal(); }
+    }, function () {
+      setSync('err');
+    }).then(function () {
+      sBusy = false;
+      if (sAgain) { sAgain = false; flushSettings(); }
+    });
+  }
+  function saveName() {
+    clearTimeout(nameTimer);
+    var v = cleanName($('set-name').value);
+    if (v !== S.name) setSettings(function (s) { s.name = v; });
+  }
+
+  /* ── Carnet médical : médecins, rendez-vous, questions, notes, traitements ── */
+  function cleanItem(kind, v, docs) {
+    var F = FORMS[kind], o = { id: typeof v.id === 'string' && /^[a-z0-9]{4,24}$/.test(v.id) ? v.id : newId() };
+    F.fields.forEach(function (f) {
+      var k = f[0], type = f[2], s = typeof v[k] === 'string' ? v[k] : '';
+      if (type === 'date') o[k] = isDate(s) ? s : '';
+      else if (type === 'time') o[k] = /^\d{2}:\d{2}$/.test(s) ? s : '';
+      else if (type === 'doc') o[k] = docs.some(function (d) { return d.id === s; }) ? s : '';
+      else if (type === 'area') o[k] = s.replace(/\r/g, '').trim().slice(0, f[3]);
+      else o[k] = s.replace(/\s+/g, ' ').trim().slice(0, f[3]);
+    });
+    if (kind === 'q') o.done = v.done === true;
+    return o;
+  }
+  function cleanCarnet(v) {
+    var c = { docs: [], rdv: [], qs: [], notes: [], meds: [], t: 0 };
+    if (!v || typeof v !== 'object') return c;
+    c.t = num(v.t);
+    KINDS.forEach(function (kind) {
+      var F = FORMS[kind], src = Array.isArray(v[F.list]) ? v[F.list].slice(0, 200) : [];
+      src.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        var o = cleanItem(kind, it, c.docs), ok = true;
+        F.fields.forEach(function (f) { if (f[4] && !o[f[0]]) ok = false; });
+        if (ok) c[F.list].push(o);
+      });
+    });
+    return c;
+  }
+  function setCarnet(fn) {
+    fn(C); C.t = Date.now(); cDirty = true;
+    C = cleanCarnet(C);
+    saveLocal(); renderCarnet(); render(); flushCarnet();
+  }
+  function flushCarnet() {
+    if (!remote || !cReady || !cDirty) return;
+    if (cBusy) { cAgain = true; return; }
+    cBusy = true;
+    var body = clone(C), sent = body.t;
+    body.kind = 'carnet';
+    remote.doc('carnet').set(body).then(function () {
+      if (C.t === sent) { cDirty = false; saveLocal(); }
+    }, function () {
+      setSync('err');
+    }).then(function () {
+      cBusy = false;
+      if (cAgain) { cAgain = false; flushCarnet(); }
+    });
+  }
+  function docName(id) { var n = ''; C.docs.forEach(function (d) { if (d.id === id) n = d.nom; }); return n; }
+  function findItem(kind, id) { var r = null; C[FORMS[kind].list].forEach(function (it) { if (it.id === id) r = it; }); return r; }
+  function fill(boxId, items, empty, build) {
+    var box = $(boxId); box.textContent = '';
+    if (!items.length) { box.appendChild(mk('p', 'empty', empty)); return; }
+    items.forEach(function (it) { box.appendChild(build(it)); });
+  }
+  function icon(d) {
+    var s = document.createElementNS(SVG, 'svg'), p = document.createElementNS(SVG, 'path');
+    s.setAttribute('class', 'ic'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', d); s.appendChild(p);
+    return s;
+  }
+  /* Une ligne du carnet : toute la ligne ouvre la fiche ; before / after reçoivent une case ou un lien d'appel */
+  function row(kind, it, parts, cls, before, after) {
+    var r = mk('div', 'item' + (cls ? ' ' + cls : '')), b = mk('button', 'open'), body = mk('span', 'body');
+    parts.forEach(function (p) { if (p) body.appendChild(p); });
+    b.type = 'button'; b.dataset.edit = kind + ':' + it.id;
+    b.appendChild(body); b.appendChild(icon('m9 5 7 7-7 7'));
+    if (before) r.appendChild(before);
+    r.appendChild(b);
+    if (after) r.appendChild(after);
+    return r;
+  }
+  var SUBS = [['rdv', 'Rendez-vous', '+ Ajouter un rendez-vous'], ['q', 'Questions à poser', '+ Ajouter une question'], ['note', 'Notes de consultation', '+ Ajouter une note']];
+  function itemRow(kind, it, t) {
+    var past, cb, meta;
+    if (kind === 'rdv') {
+      past = it.date < t;
+      return row('rdv', it, [mk('small', 'when', (past ? 'Passé · ' : '') + fmtDate(it.date) + (it.heure ? ' à ' + it.heure : '')), mk('b', '', it.motif || 'Rendez-vous')], past ? 'past' : '');
+    }
+    if (kind === 'q') {
+      cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = it.done; cb.id = 'q-' + it.id; cb.dataset.qdone = it.id;
+      cb.setAttribute('aria-label', 'Question posée : ' + it.texte);
+      return row('q', it, [mk('b', '', it.texte)], it.done ? 'done' : '', cb, null);
+    }
+    if (kind === 'note') return row('note', it, [mk('small', 'when', fmtDate(it.date)), mk('span', 'txt', it.texte)]);
+    meta = [it.debut ? 'Depuis le ' + fmtDate(it.debut) : '', docName(it.doc) ? 'prescrit par ' + docName(it.doc) : ''].filter(function (s) { return !!s; }).join(' · ');
+    return row('med', it, [mk('b', '', it.nom), it.poso ? mk('small', '', it.poso) : null, meta ? mk('small', '', meta) : null, it.rem ? mk('small', '', it.rem) : null]);
+  }
+  function sortItems(kind, list, t) {
+    var out = list.slice();
+    if (kind === 'rdv') out.sort(function (a, b) {
+      var fa = a.date >= t, fb = b.date >= t, ka = a.date + (a.heure || ''), kb = b.date + (b.heure || '');
+      if (fa !== fb) return fa ? -1 : 1;
+      if (ka === kb) return 0;
+      return (ka < kb) === fa ? -1 : 1;
+    });
+    else if (kind === 'q') out.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    else if (kind === 'note') out.sort(function (a, b) { return a.date === b.date ? 0 : (a.date > b.date ? -1 : 1); });
+    return out;
+  }
+  /* Une rubrique déroulante (rendez-vous, questions, notes ou traitements) d'un médecin */
+  function subBlock(sub, docId, items, t) {
+    var kind = sub[0], d = mk('details', 'sub'), s = mk('summary'), box = mk('div', 'sub-in'), add = mk('button', 'addwide', sub[2]), key = docId + ':' + kind;
+    var count = kind === 'rdv' ? items.filter(function (it) { return it.date >= t; }).length
+      : kind === 'q' ? items.filter(function (it) { return !it.done; }).length : items.length;
+    d.dataset.key = key; d.open = !!openSubs[key];
+    s.appendChild(mk('span', 'body', sub[1])); s.appendChild(mk('i', 'num', String(count))); s.appendChild(icon('m9 5 7 7-7 7'));
+    sortItems(kind, items, t).forEach(function (it) { box.appendChild(itemRow(kind, it, t)); });
+    add.type = 'button'; add.dataset.new = kind; add.dataset.doc = docId;
+    box.appendChild(add);
+    d.appendChild(s); d.appendChild(box);
+    return d;
+  }
+  /* La fiche d'un médecin ; doc absent = éléments restés sans médecin */
+  function docCard(doc, t) {
+    var id = doc ? doc.id : '', d = mk('details', 'docc'), s = mk('summary'), body = mk('span', 'body'), inn = mk('div', 'docc-in'), bits = [], n, co, cb, dg, call, ed2;
+    function mine(kind) { return C[FORMS[kind].list].filter(function (it) { return (it.doc || '') === id; }); }
+    d.dataset.key = id || 'none'; d.open = !!openDocs[id || 'none'];
+    body.appendChild(mk('b', '', doc ? doc.nom : 'Sans médecin attribué'));
+    if (doc && doc.spec) body.appendChild(mk('small', '', doc.spec));
+    n = mine('rdv').filter(function (it) { return it.date >= t; }).length; if (n) bits.push(n + ' rendez-vous à venir');
+    n = mine('q').filter(function (it) { return !it.done; }).length; if (n) bits.push(n + (n > 1 ? ' questions' : ' question'));
+    if (bits.length) body.appendChild(mk('small', 'when', bits.join(' · ')));
+    s.appendChild(body); s.appendChild(icon('m9 5 7 7-7 7'));
+    d.appendChild(s);
+    if (doc) {
+      co = mk('div', 'coord'); cb = mk('span', 'body'); dg = doc.tel ? doc.tel.replace(/[^\d+]/g, '') : '';
+      if (doc.tel) cb.appendChild(mk('span', '', doc.tel));
+      if (doc.adr) cb.appendChild(mk('span', '', doc.adr));
+      if (!doc.tel && !doc.adr) cb.appendChild(mk('span', '', 'Pas de coordonnées notées'));
+      co.appendChild(cb);
+      if (dg.length >= 6) {
+        call = mk('a', 'call'); call.href = 'tel:' + dg; call.setAttribute('aria-label', 'Appeler ' + doc.nom);
+        call.appendChild(icon('M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z'));
+        co.appendChild(call);
+      }
+      ed2 = mk('button', 'edit', 'Modifier'); ed2.type = 'button'; ed2.dataset.edit = 'doc:' + doc.id;
+      co.appendChild(ed2);
+      inn.appendChild(co);
+    }
+    SUBS.forEach(function (sub) {
+      var items = mine(sub[0]);
+      if (!doc && !items.length) return;
+      inn.appendChild(subBlock(sub, id, items, t));
+    });
+    d.appendChild(inn);
+    return d;
+  }
+  function renderCarnet() {
+    var t = today(), nx = null, who, box = $('doc-list'), orphans = 0;
+    C.rdv.forEach(function (r) { if (r.date >= t && (!nx || r.date + (r.heure || '') < nx.date + (nx.heure || ''))) nx = r; });
+    $('med-next-when').textContent = nx ? (nx.date === t ? "Aujourd'hui" : fmtLong(nx.date)) + (nx.heure ? ' à ' + nx.heure : '') : 'Aucun rendez-vous à venir';
+    who = nx ? [docName(nx.doc), nx.motif].filter(function (s) { return !!s; }).join(' · ') : '';
+    $('med-next-who').textContent = who; $('med-next-who').hidden = !who;
+    box.textContent = '';
+    if (!C.docs.length) box.appendChild(mk('p', 'empty', L('Ajoute un médecin pour y rattacher ses rendez-vous, questions, notes et traitements.', 'Ajoutez un médecin pour y rattacher ses rendez-vous, questions, notes et traitements.')));
+    C.docs.forEach(function (doc) { box.appendChild(docCard(doc, t)); });
+    ['rdv', 'q', 'note'].forEach(function (kind) { orphans += C[FORMS[kind].list].filter(function (it) { return !it.doc; }).length; });
+    if (orphans) box.appendChild(docCard(null, t));
+    fill('l-med', C.meds, 'Aucun traitement noté.', function (it) { return itemRow('med', it, t); });
+  }
+  function openEditor(kind, id, docId) {
+    var F = FORMS[kind], item = id ? (kind === 'act' ? findAct(id) : findItem(kind, id)) : null, box = $('e-fields'), first = null;
+    if (!F) return;
+    ed = { kind: kind, id: item ? item.id : null, armed: false };
+    $('e-title').textContent = (item ? 'Modifier ' : 'Ajouter ') + F.one;
+    box.textContent = '';
+    F.fields.forEach(function (f) {
+      var k = f[0], type = f[2], lab = mk('label', 'fl', f[1] + (f[4] ? '' : ' (facultatif)')), inp, o;
+      lab.htmlFor = 'e-' + k;
+      if (type === 'area') { inp = document.createElement('textarea'); inp.rows = 4; inp.maxLength = f[3]; }
+      else if (type === 'doc') {
+        inp = document.createElement('select');
+        o = mk('option', '', 'Aucun'); o.value = ''; inp.appendChild(o);
+        C.docs.forEach(function (d) { o = mk('option', '', d.nom); o.value = d.id; inp.appendChild(o); });
+      } else {
+        inp = document.createElement('input'); inp.type = type === 'num' ? 'number' : type;
+        if (type === 'text' || type === 'tel') inp.maxLength = f[3];
+        if (type === 'num') { inp.min = k === 'pts' ? 1 : 0; inp.max = f[3]; inp.inputMode = 'numeric'; }
+      }
+      inp.className = 'inp'; inp.id = 'e-' + k;
+      inp.value = item ? (item[k] || (type === 'num' ? '0' : '')) : kind === 'act' ? (k === 'pts' ? '1' : (k === 'mins' ? '0' : '')) : (kind === 'note' && k === 'date' ? today() : (type === 'doc' && docId ? docId : ''));
+      box.appendChild(lab); box.appendChild(inp);
+      if (!first) first = inp;
+    });
+    $('e-del').hidden = !item; $('e-del').textContent = 'Supprimer';
+    $('e-err').hidden = true;
+    $('editor').hidden = false; $('editor').scrollTop = 0;
+    if (first && !item) first.focus();
+  }
+  function closeEditor() { $('editor').hidden = true; ed = null; }
+  function saveAct() {
+    var a = cleanAct({ id: ed.id || newId(), nom: $('e-nom').value, pts: parseInt($('e-pts').value, 10), mins: parseInt($('e-mins').value, 10) });
+    if (!a) { $('e-err').hidden = false; $('e-err').textContent = 'Champ à remplir : Nom.'; return; }
+    setSettings(function (s) {
+      var at = -1;
+      s.custom.forEach(function (c, i) { if (c.id === a.id) at = i; });
+      if (at >= 0) s.custom[at] = a;
+      else if (s.custom.length < 10) { s.custom.push(a); s.routine['c_' + a.id] = true; }
+    });
+    closeEditor();
+  }
+  function saveEditor() {
+    if (!ed) return;
+    if (ed.kind === 'act') { saveAct(); return; }
+    var F = FORMS[ed.kind], raw = { id: ed.id || newId() }, old = ed.id ? findItem(ed.kind, ed.id) : null, missing = null, item;
+    F.fields.forEach(function (f) { raw[f[0]] = $('e-' + f[0]).value; });
+    if (ed.kind === 'q') raw.done = old ? old.done : false;
+    item = cleanItem(ed.kind, raw, C.docs);
+    F.fields.forEach(function (f) { if (f[4] && !item[f[0]] && !missing) missing = f[1]; });
+    if (missing) { $('e-err').hidden = false; $('e-err').textContent = 'Champ à remplir : ' + missing + '.'; return; }
+    if (ed.kind === 'doc') openDocs[item.id] = true;
+    else { openDocs[item.doc || 'none'] = true; openSubs[(item.doc || '') + ':' + ed.kind] = true; }
+    setCarnet(function (c) {
+      var list = c[F.list], i, at = -1;
+      for (i = 0; i < list.length; i++) if (list[i].id === item.id) at = i;
+      if (at >= 0) list[at] = item; else list.push(item);
+    });
+    closeEditor();
+  }
+  function deleteEditor() {
+    if (!ed || !ed.id) return;
+    if (!ed.armed) { ed.armed = true; $('e-del').textContent = 'Confirmer la suppression'; return; }
+    var F = FORMS[ed.kind], id = ed.id;
+    if (ed.kind === 'act') {
+      setSettings(function (s) { s.custom = s.custom.filter(function (c) { return c.id !== id; }); delete s.routine['c_' + id]; });
+      closeEditor();
+      return;
+    }
+    setCarnet(function (c) { c[F.list] = c[F.list].filter(function (it) { return it.id !== id; }); });
+    closeEditor();
+  }
+
+  /* ── Comparaisons et résumé ── */
+  function comparisons() {
+    var out = [], keys = Object.keys(days).filter(function (k) { return days[k].gene !== null; });
+    function cmp(test, yes, no) {
+      var a = [], b = [];
+      keys.forEach(function (k) { var r = test(days[k], k); if (r === null) return; (r ? a : b).push(days[k].gene); });
+      if (a.length >= 3 && b.length >= 3) out.push(yes + ' : gêne moyenne ' + fr(avg(a)) + '. ' + no + ' : ' + fr(avg(b)) + '.');
+    }
+    cmp(function (x) { return points(x) >= S.goal; }, 'Jours à ' + S.goal + ' points de routine ou plus', 'Jours en dessous');
+    cmp(function (x) { return metrics(x).hab >= 4; }, 'Jours avec 4 habitudes cochées ou plus', 'Jours avec moins');
+    cmp(function (x) { return x.transit ? x.transit === 'facile' : null; }, 'Jours avec transit facile', 'Jours avec transit difficile ou absent');
+    cmp(function (x) { return !!x.facteurs.velo; }, 'Jours avec vélo', 'Jours sans');
+    cmp(function (x) { return !!x.facteurs.assis; }, 'Jours longtemps assis', 'Jours sans');
+    cmp(function (x) { return !!x.facteurs.stress; }, 'Jours avec stress', 'Jours sans');
+    cmp(function (x) { return alcCount(x) > 0; }, 'Jours avec alcool', 'Jours sans');
+    cmp(function (x, k) { var p = days[shift(k, -1)]; return p ? points(p) >= S.goal : null; }, "Lendemains d'un jour à l'objectif de routine", "Lendemains d'un jour en dessous");
+    cmp(function (x, k) { var p = days[shift(k, -1)]; return p ? alcCount(p) > 0 : null; }, "Lendemains d'un jour avec alcool", "Lendemains d'un jour sans");
+    return out;
+  }
+  function resumeSections() {
+    var N = resWeeks * 7, t = today(), from = shift(t, -(N - 1)), out = [], i, d, x, m, a, nu = [], ur = [0, 0, 0];
+    function mine(it) { return !resDoc || it.doc === resDoc; }
+    var n = 0, g = [], g1 = [], g2 = [], hi = 0, tr = { facile: 0, difficile: 0, aucune: 0 }, full = 0, so = 0, et = 0, hab = [], eau = [], pt = [], alcJ = 0, alcV = 0, fa = { velo: 0, assis: 0, stress: 0 }, notes = [], l;
+    for (i = N - 1; i >= 0; i--) {
+      d = shift(t, -i); x = days[d];
+      if (!x) continue;
+      n++; m = metrics(x);
+      if (x.nuit !== null) nu.push(x.nuit);
+      if (x.urg !== null) ur[x.urg]++;
+      if (x.gene !== null) { g.push(x.gene); (i >= N / 2 ? g1 : g2).push(x.gene); if (x.gene >= 3) hi++; }
+      if (x.transit) tr[x.transit]++;
+      if (points(x) >= S.goal) full++;
+      pt.push(points(x));
+      if (x.habits.souffle) so++;
+      if (x.habits.etire) et++;
+      hab.push(m.hab); eau.push(m.water);
+      a = alcCount(x); if (a) { alcJ++; alcV += a; }
+      FACTS.forEach(function (f) { if (x.facteurs[f]) fa[f]++; });
+      if (x.note) notes.push(fmtDate(d) + ' : ' + x.note);
+    }
+    l = ['Du ' + fmtDate(from) + ' au ' + fmtDate(t) + ' (' + resWeeks + (resWeeks > 1 ? ' semaines)' : ' semaine)'), nj(n) + ' avec saisie sur ' + N];
+    if (resDoc && docName(resDoc)) l.push('Résumé préparé pour ' + docName(resDoc));
+    out.push({ t: 'Période', l: l });
+    l = [];
+    if (g.length) {
+      l.push('Gêne notée ' + nj(g.length) + ', moyenne ' + fr(avg(g)) + ' sur 5 (de ' + Math.min.apply(null, g) + ' à ' + Math.max.apply(null, g) + ')');
+      l.push('Gêne à 3 ou plus : ' + nj(hi));
+      if (g1.length >= 3 && g2.length >= 3) l.push('Moyenne de la première moitié de la période : ' + fr(avg(g1)) + ' ; de la seconde : ' + fr(avg(g2)));
+    } else l.push('Aucune gêne notée sur la période');
+    out.push({ t: 'Ressenti', l: l });
+    if (tr.facile + tr.difficile + tr.aucune) out.push({ t: 'Transit', l: ['Selle facile : ' + nj(tr.facile), 'Selle difficile : ' + nj(tr.difficile), 'Pas de selle : ' + nj(tr.aucune)] });
+    if (S.mods.urinaire !== false && (nu.length || ur[0] + ur[1] + ur[2])) {
+      l = [];
+      if (nu.length) l.push('Levers nocturnes : ' + fr(avg(nu)) + ' par nuit en moyenne (' + nj(nu.length).replace('jour', 'nuit') + ' notées, 5 = 5 ou plus)');
+      if (ur[0] + ur[1] + ur[2]) l.push('Envies pressantes : aucune ' + nj(ur[0]) + ', quelques-unes ' + nj(ur[1]) + ', fréquentes ' + nj(ur[2]));
+      out.push({ t: 'Symptômes urinaires', l: l });
+    }
+    if (n) {
+      out.push({ t: 'Routines et habitudes', l: ['Objectif de ' + S.goal + ' points atteint : ' + nj(full), 'Points de routine : ' + fr(avg(pt)) + ' par jour en moyenne', 'Respiration ventrale : ' + nj(so) + ' ; étirements : ' + nj(et), 'Habitudes cochées : ' + fr(avg(hab)) + ' sur 7 en moyenne'] });
+      l = ['Eau : ' + fr(avg(eau)) + ' verres de 25 cl par jour en moyenne'];
+      if (alcJ) l.push('Alcool : ' + nj(alcJ) + ', ' + alcV + (alcV > 1 ? ' verres' : ' verre') + ' au total');
+      out.push({ t: 'Boissons', l: l });
+    }
+    if (fa.velo + fa.assis + fa.stress) out.push({ t: 'Facteurs notés', l: ['Vélo : ' + nj(fa.velo), 'Longtemps assis : ' + nj(fa.assis), 'Stress : ' + nj(fa.stress)] });
+    l = comparisons();
+    if (l.length) out.push({ t: 'Comparaisons (toutes les données)', l: l });
+    if (C.meds.filter(mine).length) out.push({ t: 'Traitements notés', l: C.meds.filter(mine).map(function (it) { return it.nom + (it.poso ? ', ' + it.poso : '') + (it.debut ? ', depuis le ' + fmtDate(it.debut) : ''); }) });
+    l = C.rdv.filter(function (it) { return it.date >= t && mine(it); }).sort(function (a, b) { return a.date + (a.heure || '') < b.date + (b.heure || '') ? -1 : 1; }).map(function (it) {
+      return fmtDate(it.date) + (it.heure ? ' à ' + it.heure : '') + (docName(it.doc) ? ', ' + docName(it.doc) : '') + (it.motif ? ' : ' + it.motif : '');
+    });
+    if (l.length) out.push({ t: 'Rendez-vous à venir', l: l });
+    l = C.qs.filter(function (it) { return !it.done && mine(it); }).map(function (it) { return it.texte + (docName(it.doc) ? ' (pour ' + docName(it.doc) + ')' : ''); });
+    if (l.length) out.push({ t: 'Questions à poser', l: l });
+    if (notes.length) out.push({ t: 'Notes du jour', l: notes.slice(-8) });
+    return out;
+  }
+  function renderResume() {
+    var box = $('res-body'), sel = $('res-doc'), o;
+    if (resDoc && !docName(resDoc)) resDoc = '';
+    each('#res-weeks button', function (b) { b.setAttribute('aria-pressed', String(+b.dataset.w === resWeeks)); });
+    sel.textContent = '';
+    o = mk('option', '', 'Tous les médecins'); o.value = ''; sel.appendChild(o);
+    C.docs.forEach(function (d) { o = mk('option', '', d.nom); o.value = d.id; sel.appendChild(o); });
+    sel.value = resDoc;
+    box.textContent = '';
+    resumeSections().forEach(function (s) {
+      var ul = mk('ul', 'tips');
+      s.l.forEach(function (line) { ul.appendChild(mk('li', '', line)); });
+      box.appendChild(mk('h3', '', s.t)); box.appendChild(ul);
+    });
+    $('res-msg').hidden = true;
+  }
+  function resumeText() {
+    return ['Ozen : résumé des ' + resWeeks * 7 + ' derniers jours'].concat(resumeSections().map(function (s) {
+      return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n');
+    })).join('\n\n');
+  }
+  /* ── Export PDF du résumé ── */
+  function loadPdf() {
+    if (pdfLoad) return pdfLoad;
+    pdfLoad = new Promise(function (ok, ko) {
+      if (window.jspdf) { ok(); return; }
+      var s = document.createElement('script');
+      s.src = 'vendor/jspdf.umd.min.js';
+      s.onload = function () { ok(); };
+      s.onerror = function () { pdfLoad = null; ko(); };
+      document.head.appendChild(s);
+    });
+    return pdfLoad;
+  }
+  /* Les polices standard du PDF ne couvrent que le latin de base : on ramène le reste à des équivalents simples */
+  function pdfSafe(s) {
+    return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/[–—]/g, '-')
+      .replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[   ]/g, ' ').replace(/[^\x0A\x20-\x7E¡-ÿ]/g, '?');
+  }
+  function buildPdf() {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var N = resWeeks * 7, W = 210, H = 297, M = 18, CW = W - 2 * M, y, t = today(), from = shift(t, -(N - 1)), i, d, x, who = resDoc ? docName(resDoc) : '', hy = 17;
+    var FOREST = [24, 62, 52], MUTED = [85, 105, 95], COPPER = [154, 107, 69], TINT = [231, 235, 227], RULE = [222, 220, 207], SAND = [216, 174, 139], IVORY = [245, 243, 235];
+    function paint(c) { doc.setFillColor(c[0], c[1], c[2]); }
+    function ink(c) { doc.setTextColor(c[0], c[1], c[2]); }
+    function pen(c, w) { doc.setDrawColor(c[0], c[1], c[2]); doc.setLineWidth(w); }
+    function put(s, px, py, opt) { doc.text(pdfSafe(s), px, py, opt || {}); }
+    function need(hh) { if (y + hh > H - 22) { doc.addPage(); y = 24; } }
+    var series = [], n = 0, g = [], full = 0, easy = 0;
+    for (i = N - 1; i >= 0; i--) {
+      d = shift(t, -i); x = days[d];
+      series.push(x && x.gene !== null ? x.gene : null);
+      if (!x) continue;
+      n++;
+      if (x.gene !== null) g.push(x.gene);
+      if (points(x) >= S.goal) full++;
+      if (x.transit === 'facile') easy++;
+    }
+
+    /* bandeau */
+    paint(FOREST); doc.rect(0, 0, W, 40, 'F');
+    doc.setFont('times', 'normal'); doc.setFontSize(30); ink(IVORY); put('Ozen', M, 21);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); ink(SAND); put('RÉSUMÉ POUR LE MÉDECIN', M, 30, { charSpace: 0.5 });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); ink(IVORY);
+    [ 'Du ' + fmtDate(from) + ' au ' + fmtDate(t), S.name, who ? 'Pour ' + who : '', 'Édité le ' + fmtDate(t) ].forEach(function (s) {
+      if (!s) return;
+      put(s, W - M, hy, { align: 'right' }); hy += 5.5;
+    });
+
+    /* chiffres clés */
+    y = 50;
+    var tiles = [[g.length ? fr(avg(g)) + ' / 5' : '-', 'Gêne moyenne'], [n + ' / ' + N, 'Jours avec saisie'], [String(full), 'Jours à ' + S.goal + ' points'], [String(easy), 'Jours avec transit facile']], tw = (CW - 12) / 4;
+    tiles.forEach(function (tl, k) {
+      var tx = M + k * (tw + 4);
+      paint(TINT); doc.roundedRect(tx, y, tw, 22, 3, 3, 'F');
+      doc.setFont('times', 'normal'); doc.setFontSize(19); ink(FOREST); put(tl[0], tx + 4, y + 10.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ink(MUTED); put(tl[1], tx + 4, y + 17);
+    });
+    y += 34;
+
+    /* courbe de la gêne sur 30 jours */
+    doc.setFont('times', 'normal'); doc.setFontSize(14); ink(FOREST); put('Gêne ressentie, jour par jour', M, y);
+    y += 6;
+    var cx = M + 8, cw = CW - 8, ch = 30, top = y, bot = y + ch, stepX = cw / (N - 1), prev = null;
+    pen(RULE, 0.2);
+    [0, 1, 2, 3, 4, 5].forEach(function (v) { var gy = bot - ch * v / 5; doc.line(cx, gy, cx + cw, gy); });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ink(MUTED);
+    put('5', cx - 3, top + 1, { align: 'right' }); put('0', cx - 3, bot + 1, { align: 'right' });
+    put(fmtDate(from), cx, bot + 5); put(fmtDate(t), cx + cw, bot + 5, { align: 'right' });
+    if (g.length) {
+      pen(FOREST, 0.6); paint(FOREST);
+      series.forEach(function (v, k) {
+        if (v === null) { prev = null; return; }
+        var px = cx + stepX * k, py = bot - ch * v / 5;
+        if (prev) doc.line(prev[0], prev[1], px, py);
+        doc.circle(px, py, 0.9, 'F');
+        prev = [px, py];
+      });
+    } else {
+      doc.setFontSize(9); put('Aucune gêne notée sur la période.', cx + cw / 2, top + ch / 2 + 1, { align: 'center' });
+    }
+    y = bot + 16;
+
+    /* rubriques */
+    resumeSections().slice(1).forEach(function (s) {
+      need(18);
+      doc.setFont('times', 'normal'); doc.setFontSize(14); ink(FOREST); put(s.t, M, y);
+      pen(SAND, 0.4); doc.line(M, y + 2.2, M + CW, y + 2.2);
+      y += 8.5;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      s.l.forEach(function (line) {
+        var parts = doc.splitTextToSize(pdfSafe(line), CW - 6);
+        need(parts.length * 4.8 + 1.5);
+        paint(COPPER); doc.circle(M + 1.2, y - 1.2, 0.7, 'F');
+        ink(FOREST); doc.text(parts, M + 5, y);
+        y += parts.length * 4.8 + 1.5;
+      });
+      y += 5;
+    });
+
+    /* pied de page */
+    var pages = doc.getNumberOfPages();
+    for (i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      pen(RULE, 0.2); doc.line(M, H - 15, W - M, H - 15);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ink(MUTED);
+      put('Ozen - Résumé de notes personnelles. Il ne remplace pas un avis médical.', M, H - 10);
+      put('Page ' + i + ' / ' + pages, W - M, H - 10, { align: 'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Remet un PDF à la personne : par la plateforme si elle le permet, sinon par un téléchargement direct */
+  function savePdf(blob, name, show) {
+    var a;
+    if (dl) {
+      dl.save({ filename: name, data: blob }).then(function () { show('PDF exporté.'); }, function (e) {
+        var code = e && e.code;
+        show(code === 'declined' ? 'Export annulé.'
+          : code === 'host_unavailable' ? L("L'export n'est pas possible dans cette appli. Ouvre Ozen dans un navigateur ou sur un ordinateur.", "L'export n'est pas possible dans cette appli. Ouvrez Ozen dans un navigateur ou sur un ordinateur.")
+          : L("L'export n'a pas abouti. Réessaie dans un instant.", "L'export n'a pas abouti. Réessayez dans un instant."));
+      });
+      return;
+    }
+    try {
+      a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e2) { /* message ci-dessous */ }
+    show('PDF téléchargé.');
+  }
+  function exportPdf() {
+    var msg = $('res-msg'), blob;
+    function show(s) { msg.hidden = false; msg.textContent = s; }
+    try { blob = buildPdf(); } catch (e) { show("Le PDF n'a pas pu être créé."); return; }
+    savePdf(blob, 'ozen-resume-' + today() + '.pdf', show);
+  }
+  /* Liste des traitements, une fiche par traitement */
+  function buildMedsPdf() {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var W = 210, H = 297, M = 18, CW = W - 2 * M, y, t = today(), i, pages, hy = 17;
+    var FOREST = [24, 62, 52], MUTED = [85, 105, 95], TINT = [231, 235, 227], RULE = [222, 220, 207], SAND = [216, 174, 139], IVORY = [245, 243, 235];
+    function paint(c) { doc.setFillColor(c[0], c[1], c[2]); }
+    function ink(c) { doc.setTextColor(c[0], c[1], c[2]); }
+    function put(s, px, py, opt) { doc.text(pdfSafe(s), px, py, opt || {}); }
+    function need(hh) { if (y + hh > H - 22) { doc.addPage(); y = 24; } }
+
+    paint(FOREST); doc.rect(0, 0, W, 40, 'F');
+    doc.setFont('times', 'normal'); doc.setFontSize(30); ink(IVORY); put('Ozen', M, 21);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); ink(SAND); put('MES TRAITEMENTS', M, 30, { charSpace: 0.5 });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); ink(IVORY);
+    [S.name, 'Liste au ' + fmtDate(t), C.meds.length + (C.meds.length > 1 ? ' traitements' : ' traitement')].forEach(function (s) {
+      if (!s) return;
+      put(s, W - M, hy, { align: 'right' }); hy += 5.5;
+    });
+
+    y = 52;
+    C.meds.forEach(function (it, k) {
+      var who = docName(it.doc), d0 = null, rows = [], wrapped, hh, yy;
+      C.docs.forEach(function (d) { if (d.id === it.doc) d0 = d; });
+      if (it.poso) rows.push(['POSOLOGIE INDIQUÉE', it.poso]);
+      if (it.debut) rows.push(['DEPUIS LE', fmtDate(it.debut)]);
+      if (who) rows.push(['PRESCRIT PAR', who + (d0 && d0.spec ? ', ' + d0.spec : '') + (d0 && d0.tel ? ', ' + d0.tel : '')]);
+      if (it.rem) rows.push(['REMARQUE', it.rem]);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      wrapped = rows.map(function (r) { return doc.splitTextToSize(pdfSafe(r[1]), CW - 50); });
+      hh = 14;
+      wrapped.forEach(function (w) { hh += Math.max(1, w.length) * 4.8 + 1.8; });
+      hh += rows.length ? 3 : 0;
+      need(hh + 4);
+      paint(TINT); doc.roundedRect(M, y, CW, hh, 3, 3, 'F');
+      doc.setFont('times', 'normal'); doc.setFontSize(15); ink(FOREST); put((k + 1) + '. ' + it.nom, M + 5, y + 9);
+      yy = y + 17;
+      rows.forEach(function (r, j) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); ink(MUTED); put(r[0], M + 5, yy);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); ink(FOREST); doc.text(wrapped[j], M + 45, yy);
+        yy += Math.max(1, wrapped[j].length) * 4.8 + 1.8;
+      });
+      y += hh + 4;
+    });
+
+    pages = doc.getNumberOfPages();
+    for (i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setDrawColor(RULE[0], RULE[1], RULE[2]); doc.setLineWidth(0.2); doc.line(M, H - 15, W - M, H - 15);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ink(MUTED);
+      put("Ozen - Liste tenue par le patient, à vérifier avec l'ordonnance.", M, H - 10);
+      put('Page ' + i + ' / ' + pages, W - M, H - 10, { align: 'right' });
+    }
+    return doc.output('blob');
+  }
+  function exportMeds() {
+    var msg = $('med-msg'), blob;
+    function show(s) { msg.hidden = false; msg.textContent = s; }
+    try { blob = buildMedsPdf(); } catch (e) { show("Le PDF n'a pas pu être créé."); return; }
+    savePdf(blob, 'ozen-traitements-' + today() + '.pdf', show);
+  }
+  function saveNote() {
+    clearTimeout(noteTimer);
+    var v = cleanNote($('day-note').value), old = (days[cur] && days[cur].note) || '';
+    if (v !== old) edit(function (x) { x.note = v; });
+  }
+
+  /* ── Stockage sur l'appareil ── */
+  function loadLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS) || 'null');
+      if (!raw || typeof raw !== 'object') return;
+      Object.keys(raw.days || {}).forEach(function (d) { if (isDate(d)) days[d] = sanitize(raw.days[d], d); });
+      Object.keys(raw.unsynced || {}).forEach(function (d) { if (days[d]) unsynced[d] = 1; });
+      if (raw.settings) { S = cleanSettings(raw.settings); sDirty = raw.sDirty === true; }
+      if (raw.carnet) { C = cleanCarnet(raw.carnet); cDirty = raw.cDirty === true; }
+    } catch (e) { /* stockage absent : on continue en mémoire */ }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS, JSON.stringify({ days: days, unsynced: unsynced, settings: S, sDirty: sDirty, carnet: C, cDirty: cDirty })); } catch (e) { /* idem */ }
+  }
+
+  /* ── Synchronisation (espace privé de la personne) ── */
+  var SYNC = {
+    local: 'Sur cet appareil',
+    wait: 'Synchronisation…',
+    ok: 'Synchronisé',
+    slow: 'Synchronisation lente',
+    err: 'Non synchronisé'
+  };
+  function setSync(s) { var el = $('sync'); el.dataset.state = s; el.textContent = SYNC[s]; }
+
+  function queue(d) {
+    if (!remote || !ready) return;
+    clearTimeout(timers[d]);
+    timers[d] = setTimeout(function () { flush(d); }, 700);
+  }
+  function flush(d) {
+    if (!remote || !days[d]) return;
+    if (busy[d]) { again[d] = 1; return; }
+    busy[d] = 1;
+    var body = clone(days[d]), sent = body.t;
+    remote.doc(d).set(body).then(function () {
+      if (days[d] && days[d].t === sent) { delete unsynced[d]; saveLocal(); }
+      setSync('ok');
+    }, function () {
+      setSync('err');
+    }).then(function () {
+      busy[d] = 0;
+      if (again[d]) { again[d] = 0; flush(d); }
+    });
+  }
+  function pushUnsynced() {
+    Object.keys(unsynced).forEach(function (d) { if (days[d]) flush(d); });
+  }
+  function connect() {
+    var c = window.claude;
+    if (!c || typeof c.use !== 'function') return;
+    c.use('downloads').then(function (d) { dl = d; }, function () { dl = null; });
+    Promise.all([c.use('db'), c.use('user')]).then(function (r) {
+      var db = r[0], user = r[1];
+      if (!db || !user) return null;
+      return user.id().then(function (id) {
+        if (!id) return;
+        remote = db.collection('data/users/' + id);
+        setSync('wait');
+        remote.doc('reglages').onSnapshot(function (snap) {
+          if (snap.exists) {
+            var v = cleanSettings(snap.data());
+            if (v.t > S.t) { S = v; sDirty = false; saveLocal(); applySettings(); }
+          }
+          if (!snap.metadata.fromCache && !sReady) { sReady = true; setTimeout(flushSettings, 0); }
+        }, function () { /* réglages gardés sur l'appareil */ });
+        remote.doc('carnet').onSnapshot(function (snap) {
+          if (snap.exists) {
+            var v = cleanCarnet(snap.data());
+            if (v.t > C.t) { C = v; cDirty = false; saveLocal(); renderCarnet(); render(); }
+          }
+          if (!snap.metadata.fromCache && !cReady) { cReady = true; setTimeout(flushCarnet, 0); }
+        }, function () { /* carnet gardé sur l'appareil */ });
+        var slow = setTimeout(function () { if (!ready) setSync('slow'); }, 10000);
+        remote.orderBy('date', 'desc').limit(120).onSnapshot(function (snap) {
+          var changed = false;
+          snap.docs.forEach(function (s) {
+            var v = s.data();
+            if (!v) return;
+            var d = isDate(v.date) ? v.date : s.id;
+            if (!isDate(d)) return;
+            var l = days[d];
+            if (!l || num(v.t) > num(l.t)) { days[d] = sanitize(v, d); delete unsynced[d]; changed = true; }
+          });
+          if (!snap.metadata.fromCache) {
+            clearTimeout(slow);
+            setSync('ok');
+            if (!ready) { ready = true; setTimeout(pushUnsynced, 0); }
+          }
+          if (changed) { saveLocal(); render(); }
+        }, function () {
+          clearTimeout(slow);
+          remote = null;
+          setSync('err');
+        });
+      });
+    }).catch(function () { /* pas de stockage partagé dans cette vue */ });
+  }
+
+  /* ── Modification d'un jour (par défaut celui affiché dans Suivi) ── */
+  function edit(fn, d) {
+    d = d || cur;
+    var x = clone(days[d] || blank(d));
+    fn(x);
+    x.date = d; x.t = Date.now();
+    days[d] = x; unsynced[d] = 1;
+    saveLocal(); render(); queue(d);
+  }
+
+  /* ── Routine du jour : des activités au choix, 10 points à atteindre ── */
+  function routineState() {
+    var t = today(), x = days[t] || blank(t);
+    return { pts: points(x), done: doneActs(x), noted: x.gene !== null || x.transit !== null || x.nuit !== null || x.urg !== null, water: metrics(x).water };
+  }
+  function myRoutine() { return ACTS.filter(function (k) { return !!S.routine[k]; }); }
+  function routineQueue() {
+    var s = routineState(), mine = myRoutine(), q = mine.filter(function (k) { return !s.done[k]; });
+    return q.length ? q : mine;
+  }
+  function minutes(q) { var s = 0; q.forEach(function (k) { s += EX[k].secs; }); return Math.max(1, Math.round(s / 60)); }
+  function sumPts(q) { var p = 0; q.forEach(function (k) { p += EX[k].pts; }); return p; }
+
+  /* ── Rappel du bilan : visible sur l'accueil dès l'heure choisie, tant que la gêne du jour n'est pas notée ── */
+  function remindCheck() {
+    var now = new Date(), t = today(), x = days[t];
+    $('home-remind').hidden = !(S.remind.on && modOn('bilan') && pad(now.getHours()) + ':' + pad(now.getMinutes()) >= S.remind.time && !(x && x.gene !== null));
+  }
+  /* Un événement quotidien avec alarme, à ajouter au calendrier du téléphone */
+  function icsText() {
+    var now = new Date(), p = S.remind.time.split(':'), start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1], 0);
+    if (start < now) start.setDate(start.getDate() + 1);
+    function loc(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+    function utc(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ozen//Rappel du bilan//FR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:ozen-bilan-' + newId() + '@ozen', 'DTSTAMP:' + utc(now), 'DTSTART:' + loc(start), 'DURATION:PT5M', 'RRULE:FREQ=DAILY',
+      'SUMMARY:Bilan du soir (Ozen)', 'DESCRIPTION:Deux touches pour noter la journée dans Ozen.',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Bilan du soir (Ozen)', 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  }
+
+  /* ── Rendu ── */
+  function render() {
+    var t = today(), x = days[cur] || blank(cur), m = metrics(x);
+
+    /* Accueil : toujours la journée en cours */
+    var s = routineState(), mine = myRoutine(), q = routineQueue(), left = Math.max(0, S.goal - s.pts);
+    $('r-pill').textContent = s.pts + ' / ' + S.goal + ' points';
+    $('r-bar').setAttribute('aria-valuemax', S.goal);
+    $('r-bar').setAttribute('aria-valuenow', Math.min(s.pts, S.goal));
+    $('r-bar').firstElementChild.style.width = Math.round(Math.min(s.pts, S.goal) / S.goal * 100) + '%';
+    $('r-title').textContent = !mine.length ? 'Composer ma routine' : (s.pts >= S.goal ? 'Refaire ma routine' : (s.pts === 0 ? 'Commencer ma routine' : 'Reprendre ma routine'));
+    $('r-sub').textContent = !mine.length ? L('Choisis tes activités', 'Choisissez vos activités')
+      : s.pts >= S.goal ? "Objectif atteint pour aujourd'hui"
+      : 'Environ ' + minutes(q) + ' min · encore ' + pl(left);
+    $('x-rt-dur').textContent = 'Environ ' + minutes(mine) + ' min';
+    $('x-rt-sub').textContent = mine.length ? mine.map(function (k) { return EX[k].title; }).join(', ') + '.' : L('Aucune activité choisie pour le moment.', 'Aucune activité choisie pour le moment.');
+    each('[data-ex]', function (c) { c.querySelector('.okb').hidden = !s.done[c.dataset.ex]; });
+    $('q-eau').textContent = s.water;
+    each('#glasses button', function (b) { b.setAttribute('aria-pressed', String(+b.dataset.glass <= s.water)); });
+    $('q-suivi').textContent = s.noted ? 'Noté' : 'À faire';
+    remindCheck();
+    var wk = $('week'), i, wd, st, cell, fullDays = 0;
+    wk.textContent = '';
+    for (i = 6; i >= 0; i--) {
+      wd = shift(t, -i); st = points(days[wd] || blank(wd));
+      if (st >= S.goal) fullDays++;
+      cell = mk('span', 'wd' + (i === 0 ? ' now' : ''));
+      cell.dataset.s = st >= S.goal ? 2 : (st > 0 ? 1 : 0);
+      cell.appendChild(mk('i')); cell.appendChild(mk('small', '', DOW[parse(wd).getDay()]));
+      wk.appendChild(cell);
+    }
+    wk.setAttribute('aria-label', 'Objectif de ' + S.goal + ' points atteint ' + nj(fullDays) + ' sur les 7 derniers');
+    var nx = null;
+    C.rdv.forEach(function (r) { if (r.date >= t && (!nx || r.date + (r.heure || '') < nx.date + (nx.heure || ''))) nx = r; });
+    $('home-rdv').hidden = !(nx && modOn('medecins'));
+    if (nx) {
+      $('home-rdv-when').textContent = (nx.date === t ? "Aujourd'hui" : fmtLong(nx.date)) + (nx.heure ? ' à ' + nx.heure : '');
+      $('home-rdv-who').textContent = docName(nx.doc) || nx.motif || '';
+    }
+
+    /* Suivi */
+    $('daytitle').textContent = cur === t ? "Aujourd'hui" : fmtLong(cur);
+    $('daysub').textContent = cur === t ? fmtLong(cur) : (cur === shift(t, -1) ? 'Hier' : 'Jour passé');
+    $('next').disabled = cur >= t;
+    Array.prototype.forEach.call(document.querySelectorAll('.drink'), function (row) {
+      var c = x.drinks[row.dataset.drink] || 0;
+      row.querySelector('.cnt').textContent = c;
+      row.querySelector('[data-act="minus"]').disabled = c === 0;
+      row.classList.toggle('on', c > 0);
+    });
+    HABITS.forEach(function (h) { $('h-' + h).checked = !!x.habits[h]; });
+    Array.prototype.forEach.call($('gene').children, function (b) {
+      b.setAttribute('aria-pressed', String(x.gene !== null && +b.dataset.gene === x.gene));
+    });
+    Array.prototype.forEach.call($('transit').children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.transit === x.transit));
+    });
+    Array.prototype.forEach.call($('nuit').children, function (b) {
+      b.setAttribute('aria-pressed', String(x.nuit !== null && +b.dataset.nuit === x.nuit));
+    });
+    Array.prototype.forEach.call($('urg').children, function (b) {
+      b.setAttribute('aria-pressed', String(x.urg !== null && +b.dataset.urg === x.urg));
+    });
+    Array.prototype.forEach.call($('facteurs').children, function (b) {
+      b.setAttribute('aria-pressed', String(!!x.facteurs[b.dataset.fact]));
+    });
+    if (document.activeElement !== $('day-note')) $('day-note').value = x.note || '';
+    $('s-eau').textContent = m.water;
+    $('s-rout').textContent = points(x);
+    $('s-goal').textContent = S.goal;
+    $('s-hab').textContent = m.hab;
+    var lvl = m.score <= 2 ? 1 : (m.score <= 5 ? 2 : 3);
+    $('charge').dataset.level = lvl;
+    $('charge-label').textContent = 'Charge irritante : ' + ['calme', 'modérée', 'élevée'][lvl - 1] + '.';
+    $('charge-hint').textContent = m.score === 0 ? "Rien d'irritant noté pour l'instant."
+      : lvl === 1 ? 'Très peu de boissons irritantes.'
+      : lvl === 2 ? L("Encore raisonnable, privilégie l'eau pour la suite.", "Encore raisonnable, privilégiez l'eau pour la suite.")
+      : L("Journée chargée pour la vessie, passe à l'eau.", "Journée chargée pour la vessie, passez à l'eau.");
+
+    renderTrends();
+  }
+
+  function greet() {
+    var d = new Date(), h = d.getHours(), g = h < 12 ? 'Bonjour' : (h < 18 ? 'Bon après-midi' : 'Bonsoir');
+    $('hello').textContent = g + (S.name ? ' ' + S.name : '') + ' !';
+    var tip = TIPS[(d.getDate() + d.getMonth() * 31) % TIPS.length];
+    $('tip').textContent = L(tip[0], tip[1]);
+  }
+
+  function el(name, attrs, cls) {
+    var n = document.createElementNS(SVG, name), k;
+    for (k in attrs) n.setAttribute(k, attrs[k]);
+    if (cls) n.setAttribute('class', cls);
+    return n;
+  }
+  function txt(x, y, s, cls) { var n = el('text', { x: x, y: y }, 'ax ' + cls); n.textContent = s; return n; }
+
+  function renderTrends() {
+    var t = today(), rows = [], i, d, x;
+    for (i = 13; i >= 0; i--) {
+      d = shift(t, -i); x = days[d];
+      rows.push({ d: d, gene: x && x.gene !== null ? x.gene : null, hab: x ? metrics(x).hab : 0, rout: x ? points(x) >= S.goal : false });
+    }
+    var all = Object.keys(days), noted = all.filter(function (k) { return days[k].gene !== null; });
+    var demo = noted.length < 3;
+    $('demo').hidden = !demo; $('demo-note').hidden = !demo;
+
+    /* Chiffres clés : toujours sur les vraies données */
+    $('t-jours').textContent = all.length;
+    var g7 = [], r7 = 0;
+    rows.slice(7).forEach(function (r) { if (r.gene !== null) g7.push(r.gene); if (r.rout) r7++; });
+    $('t-gene').textContent = g7.length ? fr(avg(g7)) : '–';
+    $('t-rout').textContent = r7;
+
+    if (demo) rows.forEach(function (r, j) { r.gene = DEMO_G[j]; r.hab = DEMO_H[j]; r.rout = !!DEMO_R[j]; });
+    drawChart(rows, demo);
+
+    renderCal();
+    var lines = comparisons();
+    if (!lines.length) lines.push(L('Note ta gêne chaque soir.', 'Notez votre gêne chaque soir.') + ' Les comparaisons avec les routines, les habitudes et les facteurs du jour apparaissent ici dès 3 jours dans chaque cas.');
+    var box = $('insight'); box.textContent = '';
+    lines.forEach(function (s) { box.appendChild(mk('p', '', s)); });
+  }
+
+  var monthFmt;
+  try { monthFmt = new Intl.DateTimeFormat('fr-CH', { month: 'long', year: 'numeric' }); } catch (e) { monthFmt = null; }
+  function renderCal() {
+    var box = $('cal'), t = today(), now = new Date(), first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), off = (first.getDay() + 6) % 7, i, d, x, b, lab;
+    $('cal-title').textContent = monthFmt ? monthFmt.format(first) : (calM + 1) + '/' + calY;
+    $('cal-next').disabled = calY > now.getFullYear() || (calY === now.getFullYear() && calM >= now.getMonth());
+    box.textContent = '';
+    for (i = 0; i < off; i++) box.appendChild(mk('span'));
+    for (i = 1; i <= n; i++) {
+      d = calY + '-' + pad(calM + 1) + '-' + pad(i); x = days[d];
+      b = mk('button', d === t ? 'today' : '', String(i));
+      b.type = 'button'; b.dataset.date = d; b.disabled = d > t;
+      lab = fmtDate(d);
+      if (x && x.gene !== null) { b.dataset.g = x.gene; lab += ', gêne ' + x.gene + ' sur 5'; }
+      if (x && points(x) >= S.goal) { b.appendChild(mk('i')); lab += ', objectif atteint'; }
+      b.setAttribute('aria-label', lab);
+      box.appendChild(b);
+    }
+  }
+  function drawChart(rows, demo) {
+    var W = 320, H = 196, X0 = 30, R = 6, cw = (W - X0 - R) / 14, gT = 22, gB = 86, cT = 118, cB = 170;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+    svg.setAttribute('aria-label', (demo ? 'Exemple : ' : '') + 'gêne de 0 à 5 et nombre d\'habitudes cochées, jour par jour sur 14 jours');
+    svg.appendChild(txt(X0, 11, 'Gêne (0 à 5)', 'cap'));
+    svg.appendChild(el('line', { x1: X0, y1: gT, x2: W - R, y2: gT }, 'grid'));
+    svg.appendChild(el('line', { x1: X0, y1: gB, x2: W - R, y2: gB }, 'grid'));
+    svg.appendChild(txt(X0 - 6, gT + 3.5, '5', 'end'));
+    svg.appendChild(txt(X0 - 6, gB + 3.5, '0', 'end'));
+
+    var pts = [];
+    rows.forEach(function (r, i) {
+      if (r.gene === null) return;
+      pts.push([X0 + cw * (i + 0.5), gB - (gB - gT) * r.gene / 5, i]);
+    });
+    pts.forEach(function (p, j) {
+      if (j && p[2] - pts[j - 1][2] === 1) svg.appendChild(el('line', { x1: pts[j - 1][0], y1: pts[j - 1][1], x2: p[0], y2: p[1] }, 'ln'));
+    });
+    pts.forEach(function (p, j) {
+      var last = j === pts.length - 1;
+      svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: last ? 5 : 3.5 }, last ? 'pt last' : 'pt'));
+    });
+
+    svg.appendChild(txt(X0, cT - 11, 'Habitudes cochées (0 à 7)', 'cap'));
+    svg.appendChild(el('line', { x1: X0, y1: cT, x2: W - R, y2: cT }, 'grid'));
+    svg.appendChild(el('line', { x1: X0, y1: cB, x2: W - R, y2: cB }, 'grid'));
+    svg.appendChild(txt(X0 - 6, cT + 3.5, '7', 'end'));
+    svg.appendChild(txt(X0 - 6, cB + 3.5, '0', 'end'));
+    rows.forEach(function (r, i) {
+      if (!r.hab) return;
+      var bh = (cB - cT) * r.hab / 7;
+      svg.appendChild(el('rect', { x: X0 + cw * i + 3, y: cB - bh, width: cw - 6, height: bh, rx: 2 }, r.rout ? 'bar-r' : 'bar-c'));
+    });
+    rows.forEach(function (r, i) {
+      if ((13 - i) % 2 === 0) svg.appendChild(txt(X0 + cw * (i + 0.5), H - 8, String(+r.d.slice(8)), 'mid' + (i === 13 ? ' now' : '')));
+    });
+    var box = $('chart'); box.textContent = ''; box.appendChild(svg);
+  }
+
+  /* ── Repères : fenêtre à fermer ── */
+  var popOpener = null;
+  function openPop(opener) {
+    popOpener = opener || null;
+    $('reperes-pop').hidden = false;
+    document.documentElement.classList.add('noscroll');
+    $('rep-body').scrollTop = 0;
+    $('rep-close').focus();
+  }
+  function closePop() {
+    var p = $('reperes-pop');
+    if (p.hidden) return;
+    p.hidden = true;
+    document.documentElement.classList.remove('noscroll');
+    if (popOpener && popOpener.focus) popOpener.focus();
+  }
+
+  /* ── Navigation ── */
+  function route(ev) {
+    var name = location.hash.slice(1);
+    if (name === 'reperes' && ev && modOn('reperes')) openPop($('rep-open'));
+    if (ALIAS[name]) name = ALIAS[name];
+    if (VIEWS.indexOf(name) < 0 || !modOn(name)) name = 'accueil';
+    VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
+      if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (name === 'resume') { renderResume(); loadPdf().then(null, function () {}); }
+    if (ev) window.scrollTo(0, 0);
+  }
+  function go(n) {
+    saveNote();
+    var t = today(), d = shift(cur, n);
+    if (d > t) return;
+    cur = d; follow = cur === t; render();
+  }
+  function rollover() {
+    greet();
+    if (follow && cur !== today()) cur = today();
+    render();
+  }
+
+  /* ── Lecteur d'exercices ── */
+  var player = { queue: [], i: 0, start: 0, elapsed: 0, paused: false, timer: null, opener: null };
+  function reward(k) {
+    edit(function (x) {
+      x.acts[k] = true;
+      if (k === 'eau') x.drinks.eau = Math.min(99, (x.drinks.eau || 0) + 1);
+      if (EX[k].habit) x.habits[EX[k].habit] = true;
+    }, today());
+  }
+  /* ── Signaux sonores du lecteur (créés au toucher qui lance la séance) ── */
+  function audioOn() {
+    if (!S.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!actx && AC) actx = new AC();
+      if (actx && actx.state === 'suspended') actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function tone(freq, dur, when, vol) {
+    if (!actx || !S.sound) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + (when || 0);
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) { /* pas de son dans cette vue */ }
+  }
+  function chime(kind) {
+    if (kind === 'in') tone(392, 1.1, 0, 0.07);
+    else if (kind === 'out') tone(294, 1.4, 0, 0.06);
+    else if (kind === 'step') { tone(523, 0.5, 0); tone(659, 0.8, 0.18); }
+    else if (kind === 'end') { tone(523, 0.5, 0); tone(659, 0.5, 0.2); tone(784, 1.1, 0.4); }
+  }
+  function soundLabel() {
+    $('p-sound').textContent = S.sound ? 'Son activé' : 'Son coupé';
+    $('p-sound').setAttribute('aria-pressed', String(!!S.sound));
+  }
+  function startStep() {
+    var k = player.queue[player.i], ex = EX[k], o = $('player'), tap = ex.kind === 'tap';
+    clearInterval(player.timer); player.timer = null;
+    $('p-step').textContent = (player.queue.length > 1 ? 'Étape ' + (player.i + 1) + ' sur ' + player.queue.length : 'Exercice');
+    $('p-title').textContent = ex.title;
+    $('p-hint').textContent = L(ex.hint[0], ex.hint[1]);
+    o.dataset.kind = ex.kind;
+    o.classList.remove('run', 'paused'); void o.offsetWidth;
+    player.elapsed = 0; player.paused = false; player.mid = false;
+    soundLabel(); chime('step');
+    $('p-done').hidden = !tap;
+    $('p-done').textContent = ex.done || "C'est fait";
+    $('p-pause').hidden = tap;
+    $('p-pause').textContent = 'Pause';
+    $('p-left').hidden = tap;
+    $('p-phase').hidden = ex.kind !== 'breath';
+    $('p-phase').textContent = L('Inspire', 'Inspirez');
+    if (tap) { $('p-done').focus(); return; }
+    resumeRun();
+    $('p-pause').focus();
+  }
+  function resumeRun() {
+    var o = $('player');
+    player.start = Date.now(); player.paused = false;
+    o.classList.remove('paused'); o.classList.add('run');
+    $('p-pause').textContent = 'Pause';
+    tick();
+    clearInterval(player.timer);
+    player.timer = setInterval(tick, 250);
+  }
+  function pauseRun() {
+    player.elapsed += (Date.now() - player.start) / 1000;
+    player.paused = true;
+    clearInterval(player.timer); player.timer = null;
+    $('player').classList.add('paused');
+    $('p-pause').textContent = 'Reprendre';
+  }
+  function showIntro() {
+    var o = $('player'), list = $('p-plan'), q = player.queue;
+    clearInterval(player.timer); player.timer = null;
+    o.classList.remove('run', 'paused');
+    o.setAttribute('aria-labelledby', 'p-intro-title');
+    $('p-run').hidden = true; $('p-intro').hidden = false;
+    $('p-total').textContent = q.length + (q.length > 1 ? ' étapes' : ' étape') + ', environ ' + minutes(q) + (minutes(q) > 1 ? ' minutes' : ' minute');
+    list.textContent = '';
+    q.forEach(function (k) {
+      var li = document.createElement('li'), s = document.createElement('span'), d = document.createElement('em');
+      s.textContent = EX[k].title;
+      d.textContent = (EX[k].kind === 'tap' ? L('à ton rythme', 'à votre rythme') : Math.round(EX[k].secs / 60) + ' min');
+      li.appendChild(s); li.appendChild(d); list.appendChild(li);
+    });
+    $('p-go').focus();
+  }
+  function beginRun() {
+    $('player').setAttribute('aria-labelledby', 'p-title');
+    $('p-intro').hidden = true; $('p-run').hidden = false;
+    startStep();
+  }
+  function tick() {
+    var ex = EX[player.queue[player.i]], e = player.elapsed + (Date.now() - player.start) / 1000, left = Math.max(0, Math.ceil(ex.secs - e));
+    if (e >= ex.secs) { finishStep(true); return; }
+    if (ex.mid && !player.mid && e >= ex.secs / 2) { player.mid = true; chime('step'); }
+    if (ex.kind === 'breath') {
+      var ph = (e % 10) < 4 ? L('Inspire', 'Inspirez') : L('Expire', 'Expirez');
+      if ($('p-phase').textContent !== ph) { $('p-phase').textContent = ph; chime((e % 10) < 4 ? 'in' : 'out'); }
+    }
+    $('p-left').textContent = Math.floor(left / 60) + ':' + pad(left % 60);
+  }
+  function finishStep(done) {
+    var k = player.queue[player.i];
+    clearInterval(player.timer); player.timer = null;
+    if (done) reward(k);
+    player.i++;
+    if (player.i >= player.queue.length) { if (done) chime('end'); closePlayer(); return; }
+    startStep();
+  }
+  function openPlayer(keys, opener, routine) {
+    keys = keys.filter(function (k) { return !!EX[k]; });
+    if (!keys.length) return;
+    player.queue = keys; player.i = 0; player.opener = opener || null;
+    audioOn();
+    $('player').hidden = false;
+    $('p-custom').hidden = !routine;
+    if (routine || keys.length > 1) showIntro(); else beginRun();
+  }
+  function closePlayer() {
+    clearInterval(player.timer); player.timer = null;
+    var o = $('player');
+    if (o.hidden) return;
+    o.classList.remove('run', 'paused'); o.hidden = true;
+    if (player.opener && player.opener.focus) player.opener.focus();
+  }
+
+  /* ── Événements ── */
+  $('boissons').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]');
+    if (!b) return;
+    var k = b.closest('.drink').dataset.drink, delta = b.dataset.act === 'plus' ? 1 : -1;
+    edit(function (x) {
+      var c = Math.max(0, Math.min(99, (x.drinks[k] || 0) + delta));
+      if (c) x.drinks[k] = c; else delete x.drinks[k];
+      if (metrics(x).water < 1) delete x.acts.eau;
+    });
+  });
+  $('habitudes').addEventListener('change', function (ev) {
+    var h = ev.target.dataset && ev.target.dataset.habit;
+    if (!h) return;
+    var on = ev.target.checked;
+    edit(function (x) {
+      if (on) { x.habits[h] = true; return; }
+      delete x.habits[h];
+      /* décocher une habitude retire aussi les activités de routine qui l'avaient cochée */
+      if (h === 'souffle') delete x.acts.souffle;
+      if (h === 'marche') delete x.acts.marche;
+      if (h === 'pauses') delete x.acts.pause;
+      if (h === 'etire') STRETCH.forEach(function (k) { delete x.acts[k]; });
+    });
+  });
+  $('gene').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-gene]');
+    if (!b) return;
+    var g = +b.dataset.gene;
+    edit(function (x) { x.gene = x.gene === g ? null : g; });
+  });
+  $('transit').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-transit]');
+    if (!b) return;
+    var v = b.dataset.transit;
+    edit(function (x) { x.transit = x.transit === v ? null : v; });
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-run]');
+    if (b) openPlayer(b.dataset.run.split(','), b);
+  });
+  function toRoutineSettings() {
+    location.hash = 'reglages';
+    setTimeout(function () { $('routine-set').scrollIntoView(); }, 80);
+  }
+  function startRoutine(opener) { if (myRoutine().length) openPlayer(routineQueue(), opener, true); else toRoutineSettings(); }
+  $('r-start').addEventListener('click', function () { startRoutine($('r-start')); });
+  $('x-rt-start').addEventListener('click', function () { startRoutine($('x-rt-start')); });
+  $('p-custom').addEventListener('click', function () { closePlayer(); toRoutineSettings(); });
+  $('d-custom').addEventListener('click', function () {
+    location.hash = 'reglages';
+    setTimeout(function () { $('drinks-set').scrollIntoView(); }, 80);
+  });
+  $('x-rt-custom').addEventListener('click', toRoutineSettings);
+  $('routine-set').addEventListener('change', function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.actsw;
+    if (!k) return;
+    var on = ev.target.checked;
+    setSettings(function (s) { s.routine[k] = on; });
+  });
+  $('glasses').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-glass]');
+    if (!b) return;
+    var n = +b.dataset.glass;
+    edit(function (x) {
+      /* toucher le dernier verre plein le vide ; sinon on remplit jusqu'au verre touché */
+      var now = metrics(x).water, target = n === now ? n - 1 : n, gaz = Math.min(x.drinks.gaz || 0, target);
+      if (gaz) x.drinks.gaz = gaz; else delete x.drinks.gaz;
+      if (target - gaz) x.drinks.eau = target - gaz; else delete x.drinks.eau;
+      if (target >= 1) x.acts.eau = true; else delete x.acts.eau;
+    }, today());
+  });
+  $('p-done').addEventListener('click', function () { finishStep(true); });
+  $('p-skip').addEventListener('click', function () { finishStep(false); });
+  $('p-stop').addEventListener('click', closePlayer);
+  $('p-close').addEventListener('click', closePlayer);
+  $('p-go').addEventListener('click', beginRun);
+  $('p-pause').addEventListener('click', function () { if (player.paused) resumeRun(); else pauseRun(); });
+  $('prev').addEventListener('click', function () { go(-1); });
+  $('next').addEventListener('click', function () { go(1); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePlayer(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rollover(); });
+  window.addEventListener('focus', rollover);
+  window.addEventListener('hashchange', route);
+  $('w-voice').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-voice]');
+    if (!b) return;
+    welcomeTu = b.dataset.voice === 'tu';
+    each('#w-voice button', function (x) { x.setAttribute('aria-pressed', String((x.dataset.voice === 'tu') === welcomeTu)); });
+  });
+  $('w-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (wStep === 1) {
+      var name = cleanName($('w-name').value);
+      setSettings(function (s) { s.name = name; s.tu = welcomeTu; });
+      showStep(2);
+      return;
+    }
+    if (wStep < W_STEPS) { showStep(wStep + 1); return; }
+    restoreCards();
+    setSettings(function (s) { s.done = true; });
+    window.scrollTo(0, 0);
+  });
+  $('w-back').addEventListener('click', function () { if (wStep > 1) showStep(wStep - 1); });
+  $('w-restart').addEventListener('click', function () {
+    setSettings(function (s) { s.done = false; });
+    startWizard();
+  });
+  $('set-voice').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-voice]');
+    if (!b) return;
+    var tu = b.dataset.voice === 'tu';
+    if (tu !== S.tu) setSettings(function (s) { s.tu = tu; });
+  });
+  $('set-name').addEventListener('input', function () { clearTimeout(nameTimer); nameTimer = setTimeout(saveName, 700); });
+  $('set-name').addEventListener('change', saveName);
+  $('mods').addEventListener('change', function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.modsw;
+    if (!k) return;
+    var on = ev.target.checked;
+    setSettings(function (s) { s.mods[k] = on; });
+  });
+
+  $('facteurs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-fact]');
+    if (!b) return;
+    var f = b.dataset.fact;
+    edit(function (x) { if (x.facteurs[f]) delete x.facteurs[f]; else x.facteurs[f] = true; });
+  });
+  $('day-note').addEventListener('input', function () { clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 800); });
+  $('day-note').addEventListener('change', saveNote);
+  $('view-medecins').addEventListener('click', function (ev) {
+    var n = ev.target.closest('button[data-new]'), e = ev.target.closest('button[data-edit]'), p;
+    if (n) openEditor(n.dataset.new, null, n.dataset.doc || '');
+    else if (e) { p = e.dataset.edit.split(':'); openEditor(p[0], p[1]); }
+  });
+  $('view-medecins').addEventListener('change', function (ev) {
+    var id = ev.target.dataset && ev.target.dataset.qdone;
+    if (!id) return;
+    var on = ev.target.checked;
+    setCarnet(function (c) { c.qs.forEach(function (q) { if (q.id === id) q.done = on; }); });
+  });
+  $('drinks-set').addEventListener('change', function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.drinksw;
+    if (!k || k === 'eau') return;
+    var on = ev.target.checked;
+    setSettings(function (s) { s.drinks[k] = on; });
+  });
+  $('e-form').addEventListener('submit', function (ev) { ev.preventDefault(); saveEditor(); });
+  $('e-cancel').addEventListener('click', closeEditor);
+  $('nuit').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-nuit]');
+    if (!b) return;
+    var v = +b.dataset.nuit;
+    edit(function (x) { x.nuit = x.nuit === v ? null : v; });
+  });
+  $('urg').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-urg]');
+    if (!b) return;
+    var v = +b.dataset.urg;
+    edit(function (x) { x.urg = x.urg === v ? null : v; });
+  });
+  $('rm-on').addEventListener('change', function () { var on = $('rm-on').checked; setSettings(function (s) { s.remind.on = on; }); });
+  $('rm-time').addEventListener('change', function () {
+    var v = $('rm-time').value;
+    if (/^\d{2}:\d{2}$/.test(v) && v !== S.remind.time) setSettings(function (s) { s.remind.time = v; });
+  });
+  $('rm-ics').addEventListener('click', function () {
+    var msg = $('rm-msg'), name = 'ozen-rappel-bilan.ics', data = icsText(), a;
+    function show(s) { msg.hidden = false; msg.textContent = s; }
+    if (!S.remind.on) setSettings(function (s) { s.remind.on = true; });
+    if (dl) {
+      dl.save({ filename: name, data: data }).then(function () {
+        show(L("Fichier enregistré. Ouvre-le pour l'ajouter à ton calendrier.", "Fichier enregistré. Ouvrez-le pour l'ajouter à votre calendrier."));
+      }, function (e) {
+        var code = e && e.code;
+        show(code === 'declined' ? 'Ajout annulé.'
+          : code === 'host_unavailable' ? L("Ce n'est pas possible dans cette appli. Ouvre Ozen dans un navigateur, ou crée le rappel à la main dans ton calendrier.", "Ce n'est pas possible dans cette appli. Ouvrez Ozen dans un navigateur, ou créez le rappel à la main dans votre calendrier.")
+          : L("L'ajout n'a pas abouti. Réessaie dans un instant.", "L'ajout n'a pas abouti. Réessayez dans un instant."));
+      });
+      return;
+    }
+    try {
+      a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar' })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e2) { /* message ci-dessous */ }
+    show(L("Fichier téléchargé. Ouvre-le pour l'ajouter à ton calendrier.", "Fichier téléchargé. Ouvrez-le pour l'ajouter à votre calendrier."));
+  });
+  $('home-remind').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    cur = today(); follow = true; render();
+    location.hash = 'suivi';
+    setTimeout(function () { $('bilan').scrollIntoView(); }, 80);
+  });
+  setInterval(function () { if (!document.hidden) remindCheck(); }, 60000);
+  $('goal-minus').addEventListener('click', function () { if (S.goal > 5) setSettings(function (s) { s.goal--; }); });
+  $('goal-plus').addEventListener('click', function () { if (S.goal < 20) setSettings(function (s) { s.goal++; }); });
+  $('act-add').addEventListener('click', function () { openEditor('act', null); });
+  $('rt-custom').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-editact]');
+    if (!b) return;
+    ev.preventDefault();
+    openEditor('act', b.dataset.editact);
+  });
+  $('p-sound').addEventListener('click', function () {
+    S.sound = !S.sound; S.t = Date.now(); sDirty = true;
+    saveLocal(); flushSettings(); soundLabel();
+    if (S.sound) { audioOn(); chime('step'); }
+  });
+  $('cal-prev').addEventListener('click', function () { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); });
+  $('cal-next').addEventListener('click', function () { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); });
+  $('cal').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-date]');
+    if (!b || b.disabled) return;
+    saveNote();
+    cur = b.dataset.date; follow = cur === today();
+    render();
+    location.hash = 'suivi';
+  });
+  $('res-weeks').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-w]');
+    if (!b) return;
+    resWeeks = +b.dataset.w; renderResume();
+  });
+  $('res-doc').addEventListener('change', function () { resDoc = $('res-doc').value; renderResume(); });
+
+  /* ── Sauvegarde : tout le carnet dans un fichier, et retour ── */
+  function bkShow(s) { var m = $('bk-msg'); m.hidden = false; m.textContent = s; }
+  $('bk-export').addEventListener('click', function () {
+    var name = 'ozen-sauvegarde-' + today() + '.json', a;
+    var data = JSON.stringify({ app: 'ozen', version: 1, exported: new Date().toISOString(), days: days, settings: S, carnet: C });
+    if (dl) {
+      dl.save({ filename: name, data: data }).then(function () { bkShow('Sauvegarde exportée.'); }, function (e) {
+        var code = e && e.code;
+        bkShow(code === 'declined' ? 'Export annulé.'
+          : code === 'host_unavailable' ? L("L'export n'est pas possible dans cette appli. Ouvre Ozen dans un navigateur ou sur un ordinateur.", "L'export n'est pas possible dans cette appli. Ouvrez Ozen dans un navigateur ou sur un ordinateur.")
+          : L("L'export n'a pas abouti. Réessaie dans un instant.", "L'export n'a pas abouti. Réessayez dans un instant."));
+      });
+      return;
+    }
+    try {
+      a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e2) { /* message ci-dessous */ }
+    bkShow('Sauvegarde téléchargée.');
+  });
+  $('bk-file').addEventListener('change', function () {
+    var file = $('bk-file').files && $('bk-file').files[0], rd;
+    $('bk-confirm').hidden = true; bkPending = null;
+    if (!file) return;
+    if (file.size > 5000000) { bkShow('Ce fichier est trop volumineux pour une sauvegarde Ozen.'); return; }
+    rd = new FileReader();
+    rd.onerror = function () { bkShow("Le fichier n'a pas pu être lu."); };
+    rd.onload = function () {
+      var v, p = { days: {}, settings: null, carnet: null }, when;
+      try {
+        v = JSON.parse(String(rd.result));
+        if (!v || v.app !== 'ozen' || !v.days || typeof v.days !== 'object') throw new Error('format');
+        Object.keys(v.days).slice(0, 1500).forEach(function (d) { if (isDate(d)) p.days[d] = sanitize(v.days[d], d); });
+        if (v.settings) p.settings = cleanSettings(v.settings);
+        if (v.carnet) p.carnet = cleanCarnet(v.carnet);
+      } catch (e) { bkShow("Ce fichier n'est pas une sauvegarde Ozen lisible."); return; }
+      when = String(v.exported || '').slice(0, 10);
+      bkPending = p;
+      $('bk-info').textContent = 'Sauvegarde' + (isDate(when) ? ' du ' + fmtDate(when) : '') + ' : ' + nj(Object.keys(p.days).length) + (p.carnet ? ', ' + p.carnet.docs.length + (p.carnet.docs.length > 1 ? ' médecins' : ' médecin') : '') + '. Les jours du fichier remplacent ceux des mêmes dates ; les réglages et le carnet médical sont remplacés.';
+      $('bk-confirm').hidden = false; $('bk-msg').hidden = true;
+    };
+    rd.readAsText(file);
+    $('bk-file').value = '';
+  });
+  $('bk-cancel').addEventListener('click', function () { bkPending = null; $('bk-confirm').hidden = true; });
+  $('bk-apply').addEventListener('click', function () {
+    if (!bkPending) return;
+    var now = Date.now(), list = Object.keys(bkPending.days);
+    list.forEach(function (d) { var x = bkPending.days[d]; x.t = now; days[d] = x; unsynced[d] = 1; });
+    if (bkPending.carnet) { C = bkPending.carnet; C.t = now; cDirty = true; }
+    if (bkPending.settings) { S = bkPending.settings; S.t = now; S.done = true; sDirty = true; }
+    bkPending = null; $('bk-confirm').hidden = true;
+    saveLocal(); applySettings(); renderCarnet(); flushSettings(); flushCarnet();
+    /* envois espacés pour ne pas saturer la synchronisation */
+    if (remote && ready) list.forEach(function (d, i) { setTimeout(function () { flush(d); }, i * 300); });
+    bkShow('Import terminé : ' + nj(list.length) + ' restaurés.');
+  });
+  $('doc-list').addEventListener('toggle', function (ev) {
+    var d = ev.target, map;
+    if (!d.dataset || !d.dataset.key) return;
+    map = d.classList.contains('docc') ? openDocs : openSubs;
+    if (d.open) map[d.dataset.key] = true; else delete map[d.dataset.key];
+  }, true);
+  $('rep-open').addEventListener('click', function () { openPop($('rep-open')); });
+  $('rep-close').addEventListener('click', closePop);
+  $('rep-close2').addEventListener('click', closePop);
+  $('reperes-pop').addEventListener('click', function (ev) { if (ev.target === $('reperes-pop')) closePop(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePop(); });
+  $('e-del').addEventListener('click', deleteEditor);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('editor').hidden) closeEditor(); });
+  $('res-pdf').addEventListener('click', function () {
+    var msg = $('res-msg');
+    if (window.jspdf) { exportPdf(); return; }
+    msg.hidden = false; msg.textContent = 'Préparation du PDF…';
+    loadPdf().then(exportPdf, function () { msg.textContent = 'Le PDF ne peut pas être préparé sans connexion.'; });
+  });
+  $('med-pdf').addEventListener('click', function () {
+    var msg = $('med-msg');
+    msg.hidden = false;
+    if (!C.meds.length) { msg.textContent = 'Aucun traitement à exporter pour le moment.'; return; }
+    if (window.jspdf) { exportMeds(); return; }
+    msg.textContent = 'Préparation du PDF…';
+    loadPdf().then(exportMeds, function () { msg.textContent = 'Le PDF ne peut pas être préparé sans connexion.'; });
+  });
+  $('res-copy').addEventListener('click', function () {
+    var msg = $('res-msg'), ko = L('Copie impossible ici. Sélectionne le texte ci-dessus.', 'Copie impossible ici. Sélectionnez le texte ci-dessus.');
+    function show(s) { msg.hidden = false; msg.textContent = s; }
+    try {
+      navigator.clipboard.writeText(resumeText()).then(function () { show('Texte copié.'); }, function () { show(ko); });
+    } catch (e) { show(ko); }
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* l'appli marche aussi sans */ });
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* facultatif */ }
+  loadLocal();
+  applySettings();
+  if (!S.done) startWizard();
+  renderCarnet();
+  connect();
+})();
+</script>
+</body>
+</html>
