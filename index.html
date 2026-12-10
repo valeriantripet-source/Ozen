@@ -865,12 +865,14 @@ button.mi-tr{cursor:pointer}
 .fam b{display:block;font-weight:700;line-height:1.25}
 .fam small{display:block;color:var(--muted);font-size:13px}
 .rcap{font-weight:700;margin:14px 0 6px}
-.rwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.rtab{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-.rtab th,.rtab td{padding:7px 8px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
-.rtab th{border-top:0;background:var(--tint);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rwrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rtab th{position:sticky;top:0}
+.rtab{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:7px 5px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+.rtab th{border-top:0;background:var(--tint);font-size:10px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+.rtab th:first-child,.rtab td:first-child{padding-left:10px}
 .rtab .r{text-align:right}
-.rtab .wrap{white-space:normal;min-width:110px}
+.rtab .wrap{white-space:normal;min-width:70px}
 .rtab tr.tot td{background:var(--tint);font-weight:800}
 .rfoot{font-size:12.5px;color:var(--muted);margin-top:6px}
 .tips{margin:6px 0 0;padding-left:18px}
@@ -1874,9 +1876,9 @@ button.mi-tr{cursor:pointer}
     micMsg('');
     closeEditor();
   }
-  /* Résumé du calendrier : moyennes, un tableau de synthèse par jour, puis le détail heure par heure des 3 jours les plus récents */
+  /* Résumé du calendrier : moyennes, puis un seul tableau pour toute la période, heure par heure, avec une ligne de total par jour */
   function micSection(N, t) {
-    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], det = [], tables = [], i, d, x, st, bs, part = false;
+    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], tot = [], i, d, x, st, bs, part = false, loose = false, first;
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
       if (!x || !((x.mic && x.mic.length) || (x.bu && x.bu.length))) continue;
@@ -1884,27 +1886,25 @@ button.mi-tr{cursor:pointer}
       if (st.n) { ns.push(st.n); ni.push(st.night); }
       if (bs.total) bu.push(bs.total);
       if (st.nv && st.nv === st.n) ur.push(st.vol);
-      if (st.nv && st.nv < st.n) part = true;
-      rows.push([fmtDay(d), st.n || '–', st.night || '–', st.urg || '–', st.leak || '–', bs.total ? fmtMl(bs.total) : '–', st.nv ? fmtMl(st.vol) + (st.nv < st.n ? ' *' : '') : '–', st.vmax !== null ? st.vmax : '–']);
-      if (st.nv || (x.bu && x.bu.length)) det.push([d, x, st, bs]);
+      if (st.nv < st.n) part = true;
+      if (bs.loose.length) loose = true;
+      first = true;
+      micTimeline(x).forEach(function (e) {
+        if (e.b) rows.push([first ? fmtDay(d) : '', e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
+        else rows.push([first ? fmtDay(d) : '', e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non noté' : '', micFlags(x, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
+        first = false;
+      });
+      bs.loose.forEach(function (o) { rows.push([first ? fmtDay(d) : '', '–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure']); first = false; });
+      tot[rows.length] = true;
+      rows.push([fmtDay(d), 'Total', '', bs.total ? fmtMl(bs.total) : '–', st.nv ? fmtMl(st.vol) + (st.nv < st.n ? ' *' : '') : '–',
+        st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '') + (st.leak ? ', ' + st.leak + (st.leak > 1 ? ' fuites' : ' fuite') : '') + (st.vmax !== null ? ' ; max ' + st.vmax + ' ml' : '')]);
     }
     if (!rows.length) return null;
     if (ns.length) l.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
     if (bu.length) l.push('Boissons : ' + fmtMl(avg(bu)) + ' ml par jour en moyenne (' + nj(bu.length) + ')');
-    if (ur.length) l.push('Urine : ' + fmtMl(avg(ur)) + ' ml par jour en moyenne (' + nj(ur.length) + ' entièrement mesuré' + (ur.length > 1 ? 's' : '') + ')');
-    tables.push({ cap: 'Synthèse par jour', head: ['Jour', 'Mictions', 'Nuit', 'Pressantes', 'Fuites', 'Bu (ml)', 'Uriné (ml)', 'Max (ml)'], al: ['l', 'r', 'r', 'r', 'r', 'r', 'r', 'r'], w: [0.16, 0.12, 0.09, 0.14, 0.10, 0.13, 0.14, 0.12], rows: rows,
-      foot: (part ? '* Volume mesuré pour une partie des mictions seulement. ' : '') + 'Bu : boissons notées avec leur volume, plus celles du suivi sans heure, au volume par défaut de l\'appli.' });
-    det.slice(-3).forEach(function (r) {
-      var y = r[1], s = r[2], b = r[3], tr = [];
-      micTimeline(y).forEach(function (e) {
-        if (e.b) tr.push([e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
-        else tr.push([e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non mesuré' : '', micFlags(y, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
-      });
-      b.loose.forEach(function (o) { tr.push(['–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure, volume par défaut']); });
-      tr.push(['Total', '', b.total ? fmtMl(b.total) : '–', s.nv ? fmtMl(s.vol) + (s.nv < s.n ? ' *' : '') : '–', s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '')]);
-      tables.push({ cap: 'Détail du ' + fmtLong(r[0]), head: ['Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'r', 'r', 'l'], w: [0.11, 0.27, 0.12, 0.14, 0.36], rows: tr, total: true, wrap: [1, 4] });
-    });
-    return { t: 'Calendrier mictionnel', l: l, tables: tables };
+    if (ur.length) l.push('Urine : ' + fmtMl(avg(ur)) + ' ml par jour en moyenne (' + nj(ur.length) + ')');
+    return { t: 'Calendrier mictionnel', l: l, tables: [{ cap: 'Boissons et mictions, heure par heure', head: ['Jour', 'Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'l', 'r', 'r', 'l'], w: [0.12, 0.10, 0.23, 0.11, 0.13, 0.31], rows: rows, tot: tot, wrap: [2, 5],
+      foot: [part ? '* Volume noté pour une partie des mictions seulement.' : '', loose ? 'Sans heure : boisson cochée dans le suivi, comptée au volume par défaut de l\'appli.' : ''].filter(function (p) { return !!p; }).join(' ') }] };
   }
   function saveEditor() {
     if (!ed) return;
@@ -2142,7 +2142,7 @@ button.mi-tr{cursor:pointer}
         table.appendChild(tr);
         tb.rows.forEach(function (r, ri) {
           tr = document.createElement('tr');
-          if (tb.total && ri === tb.rows.length - 1) tr.className = 'tot';
+          if (tb.tot && tb.tot[ri]) tr.className = 'tot';
           r.forEach(function (c, k) { tr.appendChild(mk('td', (tb.al[k] === 'r' ? 'r' : '') + (tb.wrap && tb.wrap.indexOf(k) >= 0 ? ' wrap' : ''), String(c))); });
           table.appendChild(tr);
         });
@@ -2152,8 +2152,9 @@ button.mi-tr{cursor:pointer}
     });
     $('res-msg').hidden = true;
   }
-  function resumeText() {
+  function resumeText(short) {
     return ['Ozen : résumé ' + resSpan(resRange())].concat(resumeSections().map(function (s) {
+      if (short) return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n') + (s.tables ? '\n- Tableau heure par heure : voir le PDF du résumé' : '');
       return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n') + (s.tables || []).map(function (tb) {
         return '\n\n' + tb.cap + '\n' + tb.head.join(' | ') + '\n' + tb.rows.map(function (r) { return r.join(' | '); }).join('\n') + (tb.foot ? '\n' + tb.foot : '');
       }).join('');
@@ -2278,7 +2279,7 @@ button.mi-tr{cursor:pointer}
         y += parts.length * 4.8 + 1.5;
       });
       (s.tables || []).forEach(function (tb) {
-        var ws = tb.w.map(function (f) { return f * CW; });
+        var ws = tb.w.map(function (f) { return f * CW; }), dayLab = '';
         function at(k, px) { return tb.al[k] === 'r' ? px + ws[k] - 1.6 : px + 1.6; }
         function opt(k) { return tb.al[k] === 'r' ? { align: 'right' } : {}; }
         function header() {
@@ -2294,11 +2295,16 @@ button.mi-tr{cursor:pointer}
         y += 6.5;
         header();
         tb.rows.forEach(function (r, ri) {
-          var last = tb.total && ri === tb.rows.length - 1, cells, lines = 1, hh, px = M;
+          var last = !!(tb.tot && tb.tot[ri]), cells, lines = 1, hh, px = M;
+          if (r[0] && !last) dayLab = r[0];
           doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6);
           cells = r.map(function (c, k) { var a = doc.splitTextToSize(pdfSafe(String(c)), ws[k] - 3.2); lines = Math.max(lines, a.length); return a; });
           hh = lines * 3.9 + 2.3;
-          if (y + hh > H - 22) { doc.addPage(); y = 26; header(); doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6); }
+          if (y + hh > H - 22) {
+            doc.addPage(); y = 26; header(); doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6);
+            /* le jour est rappelé en tête de page quand il se poursuit */
+            if (!r[0] && !last && dayLab) cells[0] = [pdfSafe(dayLab)];
+          }
           if (last) { paint(TINT); doc.rect(M, y - 4.1, CW, hh, 'F'); }
           ink(FOREST);
           cells.forEach(function (a, k) { doc.text(a, at(k, px), y, opt(k)); px += ws[k]; });
@@ -2423,7 +2429,7 @@ button.mi-tr{cursor:pointer}
     var intro = 'Bonjour,\n\nVoici le résumé de mon suivi ' + resSpan(resRange()) + ', en vue de notre prochain rendez-vous.\n\nCordialement' + (S.name ? ',\n' + S.name : '');
     function show(s) { msg.hidden = false; msg.textContent = s; }
     function byText() {
-      var body = intro + '\n\n' + resumeText();
+      var body = intro + '\n\n' + resumeText(true);
       if (body.length > 1800) body = body.slice(0, 1800) + '\n[...]';
       var a = document.createElement('a');
       a.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Résumé de suivi Ozen') + '&body=' + encodeURIComponent(body);
