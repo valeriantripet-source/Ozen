@@ -608,6 +608,8 @@ select.inp{appearance:auto}
 .fl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .inp{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tel-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.tel-row select.inp{width:auto;max-width:168px;padding-left:10px;padding-right:6px}
 .seg button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 8px;min-height:48px;font-weight:700;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .sw{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
@@ -1083,6 +1085,30 @@ select.inp{appearance:auto}
     med: { one: 'un traitement', list: 'meds', fields: [['nom', 'Nom', 'text', 80, true], ['poso', 'Posologie indiquée', 'text', 160], ['debut', 'Depuis le', 'date', 10], ['doc', 'Prescrit par', 'doc'], ['rem', 'Remarque', 'text', 200]] }
   };
   var SVG = 'http://www.w3.org/2000/svg';
+  /* Indicatifs proposés : la Suisse et ses pays limitrophes. '' = autre pays, numéro gardé tel que saisi */
+  var TELP = [['+41', 'Suisse', '22 361 01 01'], ['+33', 'France', '6 12 34 56 78'], ['+49', 'Allemagne', '30 1234567'], ['+39', 'Italie', '06 1234567'], ['+43', 'Autriche', '1 2345678'], ['+423', 'Liechtenstein', '234 56 78'], ['', 'Autre', '+44 20 1234 5678']];
+  /* Sépare un numéro enregistré en [indicatif, reste]. Sans indicatif reconnu : Suisse si le numéro est local, « Autre » sinon */
+  function telSplit(v) {
+    var c = String(v || '').replace(/\s+/g, ' ').trim(), d = c.replace(/[^\d+]/g, '').replace(/^00/, '+'), hit = null;
+    if (d.charAt(0) !== '+') return ['+41', c];
+    TELP.forEach(function (t) { if (t[0] && d.indexOf(t[0]) === 0 && (!hit || t[0].length > hit.length)) hit = t[0]; });
+    if (!hit) return ['', c];
+    return [hit, c.replace(new RegExp('^(\\+|00)[\\s.]*' + hit.slice(1).split('').join('[\\s.]*') + '[\\s.\\-]*'), '')];
+  }
+  /* Format final. Suisse : +4122 361 01 01. Renvoie null si un numéro suisse n'a pas ses 9 chiffres */
+  function telFormat(p, local) {
+    var c = String(local || '').replace(/\s+/g, ' ').trim(), sp, d, k;
+    if (!/\d/.test(c)) return '';
+    if (c.charAt(0) === '+' || /^00/.test(c.replace(/\D/g, ''))) { sp = telSplit(c); p = sp[0]; c = sp[1]; }
+    if (!p) return c.slice(0, 40);
+    k = c.replace(/[^\d ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (p !== '+39') k = k.replace(/^0+\s*/, '');
+    d = k.replace(/\D/g, '');
+    if (!d) return '';
+    if (p === '+41') return d.length === 9 ? p + d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5, 7) + ' ' + d.slice(7) : null;
+    if (p === '+33' && d.length === 9) return p + ' ' + d.charAt(0) + ' ' + d.slice(1).replace(/(\d\d)(?=\d)/g, '$1 ');
+    return (p + ' ' + k).slice(0, 40);
+  }
 
   var days = {}, unsynced = {};
   var cur = today(), follow = true;
@@ -1342,8 +1368,13 @@ select.inp{appearance:auto}
       else o[k] = s.replace(/\s+/g, ' ').trim().slice(0, f[3]);
     });
     if (kind === 'q') o.done = v.done === true;
-    /* « Dr » devant le nom d'un médecin, sauf si un titre y figure déjà */
-    if (kind === 'doc' && o.nom && !/^(dr|dre|docteur|doctoresse|pr|prof|professeur|m|mme|mlle)\b\.?\s/i.test(o.nom + ' ')) o.nom = ('Dr ' + o.nom).slice(0, 80);
+    /* « Dr » ou « Dre » devant le nom d'un médecin : le choix du formulaire l'emporte, sinon le titre déjà écrit, sinon « Dr ».
+       Un autre titre saisi à la main (Pr, Mme…) est respecté. */
+    if (kind === 'doc' && o.nom) {
+      var tm = /^(dre|dr)\b\.?\s*/i.exec(o.nom), base = tm ? o.nom.slice(tm[0].length) : o.nom;
+      var ti = v.titre === 'Dr' || v.titre === 'Dre' ? v.titre : tm && tm[1].toLowerCase() === 'dre' ? 'Dre' : 'Dr';
+      if (tm || !/^(docteur|doctoresse|pr|prof|professeur|m|mme|mlle)\b\.?\s/i.test(o.nom + ' ')) o.nom = base ? (ti + ' ' + base).slice(0, 80) : '';
+    }
     return o;
   }
   function cleanCarnet(v) {
@@ -1516,7 +1547,33 @@ select.inp{appearance:auto}
         if (type === 'num') { inp.min = k === 'pts' ? 1 : 0; inp.max = f[3]; inp.inputMode = 'numeric'; }
       }
       inp.className = 'inp'; inp.id = 'e-' + k;
-      if (kind === 'doc' && k === 'nom') inp.placeholder = '« Dr » est ajouté devant le nom';
+      if (kind === 'doc' && k === 'nom') {
+        var tm = /^(dre|dr)\b\.?\s*/i.exec(item ? item.nom : ''), cur = tm && tm[1].toLowerCase() === 'dre' ? 'Dre' : 'Dr', tl = mk('p', 'fl', 'Titre'), seg = mk('div', 'seg');
+        tl.id = 'e-titre-label'; seg.id = 'e-titre'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', 'e-titre-label');
+        ['Dr', 'Dre'].forEach(function (t) { var b = mk('button', '', t); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', String(t === cur)); seg.appendChild(b); });
+        seg.addEventListener('click', function (ev) {
+          var b = ev.target.closest('button[data-t]');
+          if (b) each('#e-titre button', function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        box.appendChild(tl); box.appendChild(seg);
+        inp.placeholder = 'Nom, sans le titre'; inp.autocomplete = 'off';
+        inp.value = item ? (tm ? item.nom.slice(tm[0].length) : item.nom) : '';
+        box.appendChild(lab); box.appendChild(inp);
+        first = inp;
+        return;
+      }
+      if (kind === 'doc' && k === 'tel') {
+        var sp = telSplit(item ? item.tel : ''), row = mk('div', 'tel-row'), sel = document.createElement('select');
+        sel.className = 'inp'; sel.id = 'e-telp'; sel.setAttribute('aria-label', 'Indicatif du pays');
+        TELP.forEach(function (t) { o = mk('option', '', t[0] ? t[1] + ' ' + t[0] : t[1]); o.value = t[0]; sel.appendChild(o); });
+        sel.value = sp[0];
+        inp.inputMode = 'tel'; inp.autocomplete = 'off'; inp.value = sp[1];
+        function hint() { TELP.forEach(function (t) { if (t[0] === sel.value) inp.placeholder = t[2]; }); }
+        sel.addEventListener('change', hint); hint();
+        row.appendChild(sel); row.appendChild(inp);
+        box.appendChild(lab); box.appendChild(row);
+        return;
+      }
       inp.value = item ? (item[k] || (type === 'num' ? '0' : '')) : kind === 'act' ? (k === 'pts' ? '1' : (k === 'mins' ? '0' : '')) : (kind === 'note' && k === 'date' ? today() : (type === 'doc' && docId ? docId : ''));
       box.appendChild(lab); box.appendChild(inp);
       if (!first) first = inp;
@@ -1544,6 +1601,15 @@ select.inp{appearance:auto}
     var F = FORMS[ed.kind], raw = { id: ed.id || newId() }, old = ed.id ? findItem(ed.kind, ed.id) : null, missing = null, item;
     F.fields.forEach(function (f) { raw[f[0]] = $('e-' + f[0]).value; });
     if (ed.kind === 'q') raw.done = old ? old.done : false;
+    if (ed.kind === 'doc') {
+      each('#e-titre button', function (b) { if (b.getAttribute('aria-pressed') === 'true') raw.titre = b.dataset.t; });
+      raw.tel = telFormat($('e-telp').value, $('e-tel').value);
+      if (raw.tel === null) {
+        $('e-err').hidden = false;
+        $('e-err').textContent = L('Un numéro suisse compte 9 chiffres après +41, par exemple 22 361 01 01. Pour un autre pays, change l\'indicatif ou choisis « Autre ».', 'Un numéro suisse compte 9 chiffres après +41, par exemple 22 361 01 01. Pour un autre pays, changez l\'indicatif ou choisissez « Autre ».');
+        return;
+      }
+    }
     item = cleanItem(ed.kind, raw, C.docs);
     F.fields.forEach(function (f) { if (f[4] && !item[f[0]] && !missing) missing = f[1]; });
     if (missing) { $('e-err').hidden = false; $('e-err').textContent = 'Champ à remplir : ' + missing + '.'; return; }
