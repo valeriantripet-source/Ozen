@@ -274,6 +274,54 @@ select.inp{appearance:auto}
     <p class="note"><button class="textlink" id="d-custom" type="button">Choisir les boissons affichées</button></p>
   </section>
 
+  <section id="mictions" data-mod="mictions">
+<style>
+#mi-mode{margin-bottom:10px}
+#mi-mode button{display:grid;gap:1px;line-height:1.2;padding:9px 8px}
+#mi-mode small{font-weight:600;font-size:12px;opacity:.85}
+.mi-card{margin-top:0}
+.mi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mi-add{border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:14px 10px;min-height:56px;cursor:pointer;width:100%}
+.mi-add.alt{background:var(--soft);color:var(--ink)}
+.mi-state{font-weight:700;margin-bottom:10px}
+.mi-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.mi-times label{font-weight:700;font-size:14px;display:grid;gap:6px}
+.mi-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.mi-item{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:left}
+#mi-start{margin-top:2px}
+</style>
+    <h2 class="sh">Mictions</h2>
+    <p class="lead" id="mi-lead"></p>
+    <div class="seg" id="mi-mode" role="group" aria-label="Essai du calendrier mictionnel">
+      <button type="button" data-micv="a" aria-pressed="true"><b>Essai A</b><small>Au quotidien, un toucher</small></button>
+      <button type="button" data-micv="b" aria-pressed="false"><b>Essai B</b><small>Relevé de 3 jours</small></button>
+    </div>
+    <div class="card mi-card">
+      <div id="mi-a">
+        <div class="mi-btns">
+          <button class="mi-add" type="button" data-mic="n">Miction</button>
+          <button class="mi-add alt" type="button" data-mic="u">Avec envie pressante</button>
+        </div>
+      </div>
+      <div id="mi-b" hidden>
+        <p class="mi-state" id="mi-b-state"></p>
+        <div id="mi-b-on" hidden>
+          <div class="mi-times">
+            <label for="mi-lev">Lever<input class="inp" type="time" id="mi-lev"></label>
+            <label for="mi-cou">Coucher<input class="inp" type="time" id="mi-cou"></label>
+          </div>
+          <button class="mi-add" type="button" id="mi-b-add">Noter une miction</button>
+        </div>
+        <button class="solid" type="button" id="mi-start">Commencer un relevé de 3 jours</button>
+      </div>
+      <ul class="mi-list" id="mi-list" hidden></ul>
+      <p class="note" id="mi-sum" hidden></p>
+      <p class="note" id="mi-in" hidden></p>
+      <p class="note" id="mi-msg" role="status" hidden></p>
+      <p class="note"><button class="textlink" type="button" id="mi-stop" hidden>Arrêter le relevé en cours</button></p>
+    </div>
+  </section>
+
   <section id="habitudes" data-mod="habitudes">
     <h2 class="sh">Habitudes</h2>
     <p class="lead" data-vous="Cochez au fil de la journée.">Coche au fil de la journée.</p>
@@ -334,6 +382,7 @@ select.inp{appearance:auto}
         <button type="button" data-urg="5" aria-pressed="false">5</button>
       </div>
       <div class="ends"><span>aucune</span><span>très fréquentes</span></div>
+      <p class="note" id="mi-link" hidden></p>
     </div>
     <p class="sub" id="fact-label">Facteurs du jour</p>
     <div class="chips" id="facteurs" role="group" aria-labelledby="fact-label">
@@ -684,6 +733,7 @@ select.inp{appearance:auto}
     <label class="sw"><span><b>Habitudes</b><small>La liste à cocher</small></span><input type="checkbox" id="m-habitudes" data-modsw="habitudes" checked></label>
     <label class="sw"><span><b>Bilan du soir</b><small>Gêne, selles, facteurs et note du jour</small></span><input type="checkbox" id="m-bilan" data-modsw="bilan" checked></label>
     <label class="sw"><span><b>Symptômes urinaires</b><small>Levers nocturnes et envies pressantes, dans le bilan</small></span><input type="checkbox" id="m-urinaire" data-modsw="urinaire" checked></label>
+    <label class="sw"><span><b>Calendrier mictionnel</b><small>À l'essai : mictions au quotidien ou relevé de 3 jours</small></span><input type="checkbox" id="m-mictions" data-modsw="mictions" checked></label>
     <p class="group">Onglets</p>
     <label class="sw"><span><b>Exercices</b><small>Les exercices minutés, un par un</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
     <label class="sw"><span><b>Progrès</b><small>Le graphique et les comparaisons</small><small id="m-progres-hint" hidden> · nécessite le bilan du soir</small></span><input type="checkbox" id="m-progres" data-modsw="progres" checked></label>
@@ -1039,7 +1089,7 @@ select.inp{appearance:auto}
   var HABITS = ['fibres', 'wc', 'pipi', 'marche', 'pauses', 'souffle', 'etire'];
   var TRANSIT = ['facile', 'difficile', 'aucune'];
   var VIEWS = ['accueil', 'suivi', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
-  var MODS = ['routine', 'hydratation', 'conseil', 'boissons', 'habitudes', 'bilan', 'urinaire', 'exercices', 'progres', 'medecins', 'reperes'];
+  var MODS = ['routine', 'hydratation', 'conseil', 'boissons', 'habitudes', 'bilan', 'urinaire', 'mictions', 'exercices', 'progres', 'medecins', 'reperes'];
   var ALIAS = { jour: 'suivi', tendances: 'progres' };
   var EX = {
     souffle: { title: "Respiration ventrale", dur: "5 minutes", pts: 3, secs: 300, kind: "breath", hint: ["Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.", "Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes."], habit: "souffle" },
@@ -1125,7 +1175,7 @@ select.inp{appearance:auto}
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, selles: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null, v: 2 }; }
+  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, selles: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null, mic: [], lev: '', cou: '', v: 2 }; }
   function cleanNote(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 280); }
   function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function nj(n) { return n + (n > 1 ? ' jours' : ' jour'); }
@@ -1166,6 +1216,12 @@ select.inp{appearance:auto}
     });
     if (typeof v.nuit === 'number' && v.nuit >= 0 && v.nuit <= 5) x.nuit = Math.round(v.nuit);
     if (v.demo === true) x.demo = true;
+    /* calendrier mictionnel : heure, volume en ml (facultatif), envie pressante, fuite */
+    if (Array.isArray(v.mic)) v.mic.slice(0, 40).forEach(function (m) {
+      if (m && typeof m.h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(m.h)) x.mic.push({ h: m.h, v: typeof m.v === 'number' && m.v >= 0 && m.v <= 1500 ? Math.round(m.v) : null, u: m.u === true, f: m.f === true });
+    });
+    if (typeof v.lev === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.lev)) x.lev = v.lev;
+    if (typeof v.cou === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.cou)) x.cou = v.cou;
     if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= (old ? 2 : 5)) x.urg = old ? Math.round(v.urg) * 2 : Math.round(v.urg);
     return x;
   }
@@ -1198,7 +1254,7 @@ select.inp{appearance:auto}
   function pl(n) { return n + (n > 1 ? ' points' : ' point'); }
 
   /* ── Réglages : prénom, tutoiement, modules ── */
-  function defaults() { var m = {}; MODS.forEach(function (k) { m[k] = true; }); return { name: '', tu: true, mods: m, drinks: clone(DSHOW), routine: clone(RDEF), goal: 10, sound: true, custom: [], remind: { on: false, time: '20:30' }, done: false, t: 0 }; }
+  function defaults() { var m = {}; MODS.forEach(function (k) { m[k] = true; }); return { name: '', tu: true, mods: m, drinks: clone(DSHOW), routine: clone(RDEF), goal: 10, micv: 'a', rel: '', sound: true, custom: [], remind: { on: false, time: '20:30' }, done: false, t: 0 }; }
   function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
   /* Activité personnelle : un nom, 1 à 5 points, un minuteur de 0 à 60 minutes */
   function cleanAct(a) {
@@ -1257,6 +1313,8 @@ select.inp{appearance:auto}
       if (typeof v.routine[k] === 'boolean') s.routine[k] = v.routine[k];
     });
     if (typeof v.goal === 'number' && v.goal >= 5 && v.goal <= 20) s.goal = Math.round(v.goal);
+    if (v.micv === 'b') s.micv = 'b';
+    if (typeof v.rel === 'string' && isDate(v.rel)) s.rel = v.rel;
     if (v.sound === false) s.sound = false;
     if (v.remind && typeof v.remind === 'object') {
       s.remind.on = v.remind.on === true;
@@ -1269,7 +1327,7 @@ select.inp{appearance:auto}
   function L(tu, vous) { return S.tu ? tu : vous; }
   function modOn(k) {
     var m = S.mods;
-    if (k === 'suivi') return m.boissons || m.habitudes || m.bilan;
+    if (k === 'suivi') return m.boissons || m.habitudes || m.bilan || m.mictions !== false;
     if (k === 'quotidien') return m.hydratation || modOn('suivi');
     if (k === 'progres') return m.progres && m.bilan;
     if (k === 'urinaire') return m.urinaire !== false && m.bilan;
@@ -1548,9 +1606,9 @@ select.inp{appearance:auto}
       }
       inp.className = 'inp'; inp.id = 'e-' + k;
       if (kind === 'doc' && k === 'nom') {
-        var tm = /^(dre|dr)\b\.?\s*/i.exec(item ? item.nom : ''), cur = tm && tm[1].toLowerCase() === 'dre' ? 'Dre' : 'Dr', tl = mk('p', 'fl', 'Titre'), seg = mk('div', 'seg');
+        var tm = /^(dre|dr)\b\.?\s*/i.exec(item ? item.nom : ''), tcur = tm && tm[1].toLowerCase() === 'dre' ? 'Dre' : 'Dr', tl = mk('p', 'fl', 'Titre'), seg = mk('div', 'seg');
         tl.id = 'e-titre-label'; seg.id = 'e-titre'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', 'e-titre-label');
-        ['Dr', 'Dre'].forEach(function (t) { var b = mk('button', '', t); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', String(t === cur)); seg.appendChild(b); });
+        ['Dr', 'Dre'].forEach(function (t) { var b = mk('button', '', t); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', String(t === tcur)); seg.appendChild(b); });
         seg.addEventListener('click', function (ev) {
           var b = ev.target.closest('button[data-t]');
           if (b) each('#e-titre button', function (x) { x.setAttribute('aria-pressed', String(x === b)); });
@@ -1584,6 +1642,134 @@ select.inp{appearance:auto}
     if (first && !item) first.focus();
   }
   function closeEditor() { $('editor').hidden = true; ed = null; }
+
+  /* ── Calendrier mictionnel (à l'essai) : une liste de mictions par jour, commune aux deux essais ── */
+  function micNight(x, h) { return h < (x.lev || '06:00') || h >= (x.cou || '23:00'); }
+  function micStats(x) {
+    var s = { n: 0, night: 0, urg: 0, leak: 0, vol: 0, nv: 0, vmin: null, vmax: null };
+    (x.mic || []).forEach(function (m) {
+      s.n++;
+      if (micNight(x, m.h)) s.night++;
+      if (m.u) s.urg++;
+      if (m.f) s.leak++;
+      if (m.v !== null) { s.nv++; s.vol += m.v; s.vmin = s.vmin === null ? m.v : Math.min(s.vmin, m.v); s.vmax = s.vmax === null ? m.v : Math.max(s.vmax, m.v); }
+    });
+    return s;
+  }
+  /* Toute modification du calendrier passe ici : le bilan du soir (levers nocturnes, envies pressantes)
+     suit le calendrier tant qu'il n'a pas été corrigé à la main */
+  function micEdit(fn, d) {
+    edit(function (x) {
+      var b = micStats(x), a;
+      fn(x);
+      x.mic.sort(function (p, q) { return p.h < q.h ? -1 : p.h > q.h ? 1 : 0; });
+      if (x.mic.length > 40) x.mic.length = 40;
+      a = micStats(x);
+      if (modOn('urinaire')) {
+        if (x.urg === null || (b.n && x.urg === Math.min(5, b.urg))) x.urg = a.n ? Math.min(5, a.urg) : null;
+        if (x.nuit === null || (b.n && x.nuit === Math.min(5, b.night))) x.nuit = a.n ? Math.min(5, a.night) : null;
+      }
+    }, d);
+  }
+  function nowHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+  function micLabel(x, m) {
+    return [m.h, m.v !== null ? m.v + ' ml' : '', m.u ? 'pressante' : '', m.f ? 'fuite' : '', micNight(x, m.h) ? 'nuit' : ''].filter(function (p) { return !!p; }).join(' · ');
+  }
+  function renderMic(x, t) {
+    var v = S.micv === 'b' ? 'b' : 'a', st = micStats(x), rel = S.rel, end = rel ? shift(rel, 2) : '', inRel = !!rel && cur >= rel && cur <= end, live = !!rel && t <= end;
+    var list = $('mi-list'), eau = x.drinks.eau || 0, other = 0, k, dn = rel ? Math.round((parse(cur) - parse(rel)) / 864e5) + 1 : 0;
+    for (k in x.drinks) if (k !== 'eau') other += x.drinks[k];
+    each('#mi-mode button', function (b) { b.setAttribute('aria-pressed', String(b.dataset.micv === v)); });
+    $('mi-lead').textContent = v === 'a'
+      ? "Un toucher à chaque passage aux toilettes : l'heure se note toute seule. La nuit est comptée avant 06:00 et après 23:00."
+      : 'Trois jours de relevé précis, avec les volumes, comme le demande souvent un urologue. Le reste du temps, rien à remplir.';
+    $('mi-a').hidden = v !== 'a'; $('mi-b').hidden = v !== 'b';
+    if (v === 'b') {
+      $('mi-b-state').textContent = !rel ? L('Pour chaque miction : l\'heure et le volume, mesuré avec un verre doseur. Tes boissons du jour sont reprises automatiquement.', 'Pour chaque miction : l\'heure et le volume, mesuré avec un verre doseur. Vos boissons du jour sont reprises automatiquement.')
+        : inRel ? (live ? 'Relevé en cours' : 'Relevé terminé') + ' · jour ' + dn + ' sur 3'
+        : live ? 'Relevé en cours du ' + fmtDate(rel) + ' au ' + fmtDate(end) + ". Ce jour n'en fait pas partie."
+        : 'Dernier relevé : du ' + fmtDate(rel) + ' au ' + fmtDate(end) + '. Il figure dans le résumé pour le médecin.';
+      $('mi-b-on').hidden = !inRel;
+      $('mi-start').hidden = live;
+      $('mi-start').textContent = rel ? 'Commencer un nouveau relevé' : 'Commencer un relevé de 3 jours';
+      if (document.activeElement !== $('mi-lev')) $('mi-lev').value = x.lev || '';
+      if (document.activeElement !== $('mi-cou')) $('mi-cou').value = x.cou || '';
+    }
+    $('mi-stop').hidden = !(v === 'b' && live);
+    list.textContent = '';
+    x.mic.forEach(function (m, i) {
+      var li = document.createElement('li'), b = mk('button', 'mi-item', micLabel(x, m));
+      b.type = 'button'; b.dataset.micidx = i; b.setAttribute('aria-label', 'Modifier la miction de ' + m.h);
+      li.appendChild(b); list.appendChild(li);
+    });
+    list.hidden = !st.n;
+    $('mi-sum').hidden = !st.n && v === 'b';
+    $('mi-sum').textContent = !st.n ? 'Aucune miction notée ce jour.'
+      : st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '')
+        + (st.nv ? ' · ' + st.vol + ' ml au total' + (st.nv > 1 ? ', de ' + st.vmin + ' à ' + st.vmax + ' ml' : '') : '') + '.';
+    $('mi-in').hidden = !((v === 'b' && inRel) || st.nv);
+    $('mi-in').textContent = eau + other
+      ? 'Boissons notées ce jour : ' + eau + (eau > 1 ? " verres d'eau" : " verre d'eau") + ' (' + fr(eau * 0.25) + ' l)' + (other ? ' et ' + other + (other > 1 ? ' autres boissons' : ' autre boisson') : '') + '.'
+      : L('Pense à noter aussi tes boissons, juste au-dessus.', 'Pensez à noter aussi vos boissons, juste au-dessus.');
+    $('mi-link').hidden = !(modOn('mictions') && st.n);
+    $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
+  }
+  function micMsg(s) { var m = $('mi-msg'); m.hidden = !s; m.textContent = s || ''; }
+  function openMic(idx, preset) {
+    var x = days[cur] || blank(cur), m = idx >= 0 ? x.mic[idx] : null, box = $('e-fields'), h, v;
+    if (idx >= 0 && !m) return;
+    preset = preset || {};
+    ed = { kind: 'mic', id: m ? 'm' + idx : null, idx: idx, day: cur, armed: false };
+    $('e-title').textContent = (m ? 'Modifier ' : 'Ajouter ') + 'une miction';
+    box.textContent = '';
+    function field(id, label, node) { var lab = mk('label', 'fl', label); lab.htmlFor = id; node.id = id; node.className = 'inp'; box.appendChild(lab); box.appendChild(node); return node; }
+    function yn(id, label, on) {
+      var sel = document.createElement('select'), o = mk('option', '', 'Non'); o.value = '0'; sel.appendChild(o);
+      o = mk('option', '', 'Oui'); o.value = '1'; sel.appendChild(o);
+      field(id, label, sel).value = on ? '1' : '0';
+    }
+    h = document.createElement('input'); h.type = 'time';
+    field('e-h', 'Heure', h).value = m ? m.h : (cur === today() ? nowHM() : '');
+    v = document.createElement('input'); v.type = 'number'; v.min = 0; v.max = 1500; v.step = 10; v.inputMode = 'numeric'; v.placeholder = 'Mesuré au verre doseur';
+    field('e-v', 'Volume en ml (facultatif)', v).value = m && m.v !== null ? m.v : '';
+    yn('e-u', 'Envie pressante', m ? m.u : !!preset.u);
+    yn('e-f', 'Fuite', m ? m.f : false);
+    $('e-del').hidden = !m; $('e-del').textContent = 'Supprimer';
+    $('e-err').hidden = true;
+    $('editor').hidden = false; $('editor').scrollTop = 0;
+    if (!m) (h.value ? v : h).focus();
+  }
+  function saveMic() {
+    var h = $('e-h').value, vv = String($('e-v').value).trim(), v = vv === '' ? null : Math.round(+vv), it, idx = ed.idx, d = ed.day;
+    function err(s) { $('e-err').hidden = false; $('e-err').textContent = s; }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { err('Champ à remplir : Heure.'); return; }
+    if (v !== null && !(v >= 0 && v <= 1500)) { err('Volume : un nombre entre 0 et 1500 ml.'); return; }
+    it = { h: h, v: v, u: $('e-u').value === '1', f: $('e-f').value === '1' };
+    micEdit(function (x) { if (idx >= 0 && x.mic[idx]) x.mic[idx] = it; else x.mic.push(it); }, d);
+    micMsg('');
+    closeEditor();
+  }
+  /* Lignes du résumé : moyenne des jours notés, puis le détail des jours où des volumes ont été mesurés */
+  function micLines(N, t) {
+    var out = [], ns = [], ni = [], vols = [], i, d, x, st;
+    for (i = N - 1; i >= 0; i--) {
+      d = shift(t, -i); x = days[d];
+      if (!x || !x.mic || !x.mic.length) continue;
+      st = micStats(x); ns.push(st.n); ni.push(st.night);
+      if (st.nv) vols.push([d, x, st]);
+    }
+    if (!ns.length) return out;
+    out.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
+    vols.slice(-6).forEach(function (r) {
+      var y = r[1], s = r[2], eau = y.drinks.eau || 0;
+      out.push(fmtDate(r[0]) + ' : ' + s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '') + (s.urg ? ', ' + s.urg + (s.urg > 1 ? ' pressantes' : ' pressante') : '')
+        + (s.leak ? ', ' + s.leak + (s.leak > 1 ? ' fuites' : ' fuite') : '') + ' ; ' + s.vol + ' ml au total' + (s.nv > 1 ? ', de ' + s.vmin + ' à ' + s.vmax + ' ml' : '') + (s.nv < s.n ? ' (' + s.nv + ' volumes mesurés sur ' + s.n + ')' : '')
+        + (y.lev || y.cou ? ' ; ' + [y.lev ? 'lever ' + y.lev : '', y.cou ? 'coucher ' + y.cou : ''].filter(function (p) { return !!p; }).join(', ') : '')
+        + (eau ? ' ; eau notée : ' + fr(eau * 0.25) + ' l' : ''));
+      out.push('Détail : ' + y.mic.map(function (m) { return m.h + (m.v !== null ? ' ' + m.v + ' ml' : '') + (m.u ? ' (pressante)' : '') + (m.f ? ' (fuite)' : ''); }).join(' · '));
+    });
+    return out;
+  }
   function saveAct() {
     var a = cleanAct({ id: ed.id || newId(), nom: $('e-nom').value, pts: parseInt($('e-pts').value, 10), mins: parseInt($('e-mins').value, 10) });
     if (!a) { $('e-err').hidden = false; $('e-err').textContent = 'Champ à remplir : Nom.'; return; }
@@ -1598,6 +1784,7 @@ select.inp{appearance:auto}
   function saveEditor() {
     if (!ed) return;
     if (ed.kind === 'act') { saveAct(); return; }
+    if (ed.kind === 'mic') { saveMic(); return; }
     var F = FORMS[ed.kind], raw = { id: ed.id || newId() }, old = ed.id ? findItem(ed.kind, ed.id) : null, missing = null, item;
     F.fields.forEach(function (f) { raw[f[0]] = $('e-' + f[0]).value; });
     if (ed.kind === 'q') raw.done = old ? old.done : false;
@@ -1626,6 +1813,13 @@ select.inp{appearance:auto}
     if (!ed || !ed.id) return;
     if (!ed.armed) { ed.armed = true; $('e-del').textContent = 'Confirmer la suppression'; return; }
     var F = FORMS[ed.kind], id = ed.id;
+    if (ed.kind === 'mic') {
+      var mi = ed.idx, md = ed.day;
+      micEdit(function (x) { x.mic.splice(mi, 1); }, md);
+      micMsg('');
+      closeEditor();
+      return;
+    }
     if (ed.kind === 'act') {
       setSettings(function (s) { s.custom = s.custom.filter(function (c) { return c.id !== id; }); delete s.routine['c_' + id]; });
       closeEditor();
@@ -1659,7 +1853,7 @@ select.inp{appearance:auto}
   function hasEntry(x) {
     var k;
     if (!x) return false;
-    if (x.gene !== null || x.selles !== null || x.nuit !== null || x.urg !== null || x.transit || x.note) return true;
+    if (x.gene !== null || x.selles !== null || x.nuit !== null || x.urg !== null || x.transit || x.note || (x.mic && x.mic.length)) return true;
     for (k in x.drinks) if (x.drinks[k]) return true;
     for (k in x.habits) if (x.habits[k]) return true;
     for (k in x.acts) if (x.acts[k]) return true;
@@ -1722,6 +1916,7 @@ select.inp{appearance:auto}
       if (ur.length) l.push('Envies pressantes : ' + fr(avg(ur)) + ' sur 5 en moyenne (' + nj(ur.length) + ' notés)');
       out.push({ t: 'Symptômes urinaires', l: l });
     }
+    if (modOn('mictions')) { l = micLines(N, t); if (l.length) out.push({ t: 'Calendrier mictionnel', l: l }); }
     if (n) {
       out.push({ t: 'Routines et habitudes', l: ['Objectif de ' + S.goal + ' points atteint : ' + nj(full), 'Points de routine : ' + fr(avg(pt)) + ' par jour en moyenne', 'Respiration ventrale : ' + nj(so) + ' ; étirements : ' + nj(et), 'Habitudes cochées : ' + fr(avg(hab)) + ' sur 7 en moyenne'] });
       l = ['Eau : ' + fr(avg(eau)) + ' verres de 25 cl par jour en moyenne'];
@@ -2217,6 +2412,9 @@ select.inp{appearance:auto}
       if (DEMO.stress[j]) x.facteurs.stress = true;
       if (j === 1) x.transit = 'aucune';
       if (DEMO.notes[j]) x.note = DEMO.notes[j];
+      ['01:40', '03:20', '04:50'].slice(0, DEMO.nuit[j]).forEach(function (h) { x.mic.push({ h: h, v: j >= 11 ? 280 : null, u: false, f: false }); });
+      ['06:50', '09:15', '11:40', '14:05', '16:30', '19:10', '22:15'].forEach(function (h, i) { x.mic.push({ h: h, v: j >= 11 ? [320, 180, 240, 210, 260, 230, 190][i] : null, u: i < DEMO.urg[j], f: false }); });
+      if (j >= 11) { x.lev = '06:45'; x.cou = '23:00'; }
       days[d] = x; unsynced[d] = 1; list.push(d); n++;
     }
     saveLocal(); render();
@@ -2323,6 +2521,7 @@ select.inp{appearance:auto}
       b.setAttribute('aria-pressed', String(!!x.facteurs[b.dataset.fact]));
     });
     if (document.activeElement !== $('day-note')) $('day-note').value = x.note || '';
+    renderMic(x, t);
     $('s-eau').textContent = m.water;
     $('s-rout').textContent = points(x);
     $('s-goal').textContent = S.goal;
@@ -2768,6 +2967,38 @@ select.inp{appearance:auto}
     setSettings(function (s) { s.drinks[k] = on; });
   });
   $('e-form').addEventListener('submit', function (ev) { ev.preventDefault(); saveEditor(); });
+  $('mi-mode').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-micv]');
+    if (!b) return;
+    setSettings(function (s) { s.micv = b.dataset.micv === 'b' ? 'b' : 'a'; });
+    micMsg(''); render();
+  });
+  $('mi-a').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-mic]'), u, h;
+    if (!b) return;
+    u = b.dataset.mic === 'u';
+    if (cur !== today()) { openMic(-1, { u: u }); return; }
+    h = nowHM();
+    micEdit(function (x) { x.mic.push({ h: h, v: null, u: u, f: false }); });
+    micMsg('Notée à ' + h + L(". Touche l'heure dans la liste pour la corriger.", ". Touchez l'heure dans la liste pour la corriger."));
+  });
+  $('mi-b-add').addEventListener('click', function () { openMic(-1); });
+  $('mi-list').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-micidx]');
+    if (b) openMic(+b.dataset.micidx);
+  });
+  $('mi-start').addEventListener('click', function () {
+    var t = today();
+    setSettings(function (s) { s.rel = t; });
+    cur = t; follow = true; micMsg(''); render();
+  });
+  $('mi-stop').addEventListener('click', function () { setSettings(function (s) { s.rel = ''; }); render(); });
+  ['lev', 'cou'].forEach(function (k) {
+    $('mi-' + k).addEventListener('change', function () {
+      var v = $('mi-' + k).value;
+      micEdit(function (x) { x[k] = /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; });
+    });
+  });
   $('e-cancel').addEventListener('click', closeEditor);
   $('nuit').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-nuit]');
