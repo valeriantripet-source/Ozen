@@ -799,7 +799,7 @@ select.inp{appearance:auto}
 
   <div class="card" id="demo-set">
     <h3>Données de test</h3>
-    <p class="lead" data-vous="Remplissez les 14 derniers jours avec des données fictives pour essayer l'appli. Vos vraies saisies ne sont pas touchées.">Remplis les 14 derniers jours avec des données fictives pour essayer l'appli. Tes vraies saisies ne sont pas touchées.</p>
+    <p class="lead" data-vous="Remplissez les 14 derniers jours avec des données fictives, mictions comprises, pour essayer l'appli. Vos vraies saisies ne sont pas touchées.">Remplis les 14 derniers jours avec des données fictives, mictions comprises, pour essayer l'appli. Tes vraies saisies ne sont pas touchées.</p>
     <button class="solid wide" id="demo-add" type="button">Ajouter 14 jours fictifs</button>
     <button class="solid wide ghost" id="demo-remove" type="button" hidden>Retirer les jours fictifs</button>
     <p class="note" id="demo-msg" role="status" hidden></p>
@@ -2397,7 +2397,8 @@ select.inp{appearance:auto}
     var t = today(), now = Date.now(), n = 0, j, d, x, full, list = [];
     for (j = 0; j < 14; j++) {
       d = shift(t, -(14 - j));
-      if (days[d]) continue;
+      /* un jour fictif déjà présent est remis à neuf ; une vraie saisie n'est jamais touchée */
+      if (days[d] && !days[d].demo) continue;
       full = !!DEMO.full[j];
       x = blank(d);
       x.demo = true; x.t = now;
@@ -3009,7 +3010,7 @@ select.inp{appearance:auto}
   $('demo-add').addEventListener('click', function () {
     var n = demoAdd(), m = $('demo-msg');
     m.hidden = false;
-    m.textContent = n ? nj(n) + (n > 1 ? ' fictifs ajoutés.' : ' fictif ajouté.') + ' Ils portent la mention « jour fictif » dans le suivi.' : "Les 14 derniers jours contiennent déjà des saisies : rien n'a été ajouté.";
+    m.textContent = n ? nj(n) + (n > 1 ? ' fictifs en place' : ' fictif en place') + ', mictions comprises. Ils portent la mention « jour fictif ».' : "Les 14 derniers jours contiennent déjà de vraies saisies : rien n'a été ajouté.";
   });
   $('demo-remove').addEventListener('click', function () {
     var n = demoRemove(), m = $('demo-msg');
