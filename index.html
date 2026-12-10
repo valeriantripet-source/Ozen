@@ -595,6 +595,7 @@ select.inp{appearance:auto}
   </div>
   <div class="card"><div id="res-body"></div></div>
   <button class="solid wide" id="res-pdf" type="button">Exporter en PDF</button>
+  <button class="solid wide ghost" id="res-mail" type="button" hidden>Envoyer par e-mail</button>
   <button class="solid wide ghost" id="res-copy" type="button">Copier le texte</button>
   <p class="note" id="res-msg" role="status" hidden></p>
   <p class="note" data-vous="Résumé de vos propres notes. Il ne remplace pas l'avis du médecin.">Résumé de tes propres notes. Il ne remplace pas l'avis du médecin.</p>
@@ -1065,7 +1066,7 @@ select.inp{appearance:auto}
   /* Carnet médical : [clé, libellé, type, longueur max, obligatoire] */
   var KINDS = ['doc', 'rdv', 'q', 'note', 'med'];
   var FORMS = {
-    doc: { one: 'un médecin', list: 'docs', fields: [['nom', 'Nom', 'text', 80, true], ['spec', 'Spécialité', 'text', 60], ['tel', 'Téléphone', 'tel', 40], ['adr', 'Adresse', 'text', 160]] },
+    doc: { one: 'un médecin', list: 'docs', fields: [['nom', 'Nom', 'text', 80, true], ['spec', 'Spécialité', 'text', 60], ['tel', 'Téléphone', 'tel', 40], ['mail', 'E-mail', 'email', 120], ['adr', 'Adresse', 'text', 160]] },
     rdv: { one: 'un rendez-vous', list: 'rdv', fields: [['date', 'Date', 'date', 10, true], ['heure', 'Heure', 'time', 5], ['doc', 'Médecin', 'doc'], ['motif', 'Motif', 'text', 160]] },
     q: { one: 'une question', list: 'qs', fields: [['texte', 'Question', 'area', 300, true], ['doc', 'Pour', 'doc']] },
     note: { one: 'une note', list: 'notes', fields: [['date', 'Date', 'date', 10, true], ['doc', 'Médecin', 'doc'], ['texte', 'Note', 'area', 800, true]] },
@@ -1267,6 +1268,7 @@ select.inp{appearance:auto}
     if (document.activeElement !== $('set-name')) $('set-name').value = S.name;
     each('#set-voice button', function (b) { b.setAttribute('aria-pressed', String((b.dataset.voice === 'tu') === S.tu)); });
     $('res-back').href = modOn('medecins') ? '#medecins' : '#progres';
+    $('res-mail').hidden = !!window.claude;
     if (S.done) restoreCards();
     $('welcome').hidden = S.done;
     greet(); route(); render(); renderCarnet();
@@ -1448,8 +1450,9 @@ select.inp{appearance:auto}
     if (doc) {
       co = mk('div', 'coord'); cb = mk('span', 'body'); dg = doc.tel ? doc.tel.replace(/[^\d+]/g, '') : '';
       if (doc.tel) cb.appendChild(mk('span', '', doc.tel));
+      if (doc.mail) cb.appendChild(mk('span', '', doc.mail));
       if (doc.adr) cb.appendChild(mk('span', '', doc.adr));
-      if (!doc.tel && !doc.adr) cb.appendChild(mk('span', '', 'Pas de coordonnées notées'));
+      if (!doc.tel && !doc.adr && !doc.mail) cb.appendChild(mk('span', '', 'Pas de coordonnées notées'));
       co.appendChild(cb);
       if (dg.length >= 6) {
         call = mk('a', 'call'); call.href = 'tel:' + dg; call.setAttribute('aria-label', 'Appeler ' + doc.nom);
@@ -1497,7 +1500,7 @@ select.inp{appearance:auto}
         C.docs.forEach(function (d) { o = mk('option', '', d.nom); o.value = d.id; inp.appendChild(o); });
       } else {
         inp = document.createElement('input'); inp.type = type === 'num' ? 'number' : type;
-        if (type === 'text' || type === 'tel') inp.maxLength = f[3];
+        if (type === 'text' || type === 'tel' || type === 'email') inp.maxLength = f[3];
         if (type === 'num') { inp.min = k === 'pts' ? 1 : 0; inp.max = f[3]; inp.inputMode = 'numeric'; }
       }
       inp.className = 'inp'; inp.id = 'e-' + k;
@@ -1913,6 +1916,38 @@ select.inp{appearance:auto}
     function show(s) { msg.hidden = false; msg.textContent = s; }
     try { blob = buildMedsPdf(); } catch (e) { show("Le PDF n'a pas pu être créé."); return; }
     savePdf(blob, 'ozen-traitements-' + today() + '.pdf', show);
+  }
+  /* ── Envoi du résumé par e-mail : le PDF part par la feuille de partage du téléphone, sinon un e-mail en texte ── */
+  function mailTarget() {
+    var d = null, withMail = C.docs.filter(function (x) { return !!x.mail; });
+    if (resDoc) C.docs.forEach(function (x) { if (x.id === resDoc) d = x; });
+    else if (withMail.length === 1) d = withMail[0];
+    return d && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(d.mail || '') ? d.mail : '';
+  }
+  function sendMail() {
+    var msg = $('res-msg'), to = mailTarget(), N = resWeeks * 7, file = null, copied = false;
+    var intro = 'Bonjour,\n\nVoici le résumé de mon suivi des ' + N + ' derniers jours, en vue de notre prochain rendez-vous.\n\nCordialement' + (S.name ? ',\n' + S.name : '');
+    function show(s) { msg.hidden = false; msg.textContent = s; }
+    function byText() {
+      var body = intro + '\n\n' + resumeText();
+      if (body.length > 1800) body = body.slice(0, 1800) + '\n[...]';
+      var a = document.createElement('a');
+      a.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Résumé de suivi Ozen') + '&body=' + encodeURIComponent(body);
+      a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+      show(L("Ta messagerie s'ouvre avec le résumé en texte. Pour joindre le PDF, exporte-le d'abord puis ajoute-le en pièce jointe.", "Votre messagerie s'ouvre avec le résumé en texte. Pour joindre le PDF, exportez-le d'abord puis ajoutez-le en pièce jointe."));
+    }
+    try { if (window.jspdf) file = new File([buildPdf()], 'ozen-resume-' + today() + '.pdf', { type: 'application/pdf' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (to && navigator.clipboard) navigator.clipboard.writeText(to).then(function () { copied = true; }, function () {});
+      navigator.share({ files: [file], title: 'Résumé de suivi Ozen', text: intro }).then(function () {
+        show((!to ? '' : copied ? L("L'adresse du médecin (" + to + ") est copiée : colle-la comme destinataire. ", "L'adresse du médecin (" + to + ") est copiée : collez-la comme destinataire. ") : 'Destinataire : ' + to + '. ')
+          + L("Vérifie l'envoi dans ta messagerie.", "Vérifiez l'envoi dans votre messagerie."));
+      }, function (e) {
+        if (e && e.name === 'AbortError') show('Envoi annulé.'); else byText();
+      });
+      return;
+    }
+    byText();
   }
   function saveNote() {
     clearTimeout(noteTimer);
@@ -2737,6 +2772,10 @@ select.inp{appearance:auto}
     if (window.jspdf) { exportMeds(); return; }
     msg.textContent = 'Préparation du PDF…';
     loadPdf().then(exportMeds, function () { msg.textContent = 'Le PDF ne peut pas être préparé sans connexion.'; });
+  });
+  $('res-mail').addEventListener('click', function () {
+    if (window.jspdf) { sendMail(); return; }
+    loadPdf().then(sendMail, sendMail);
   });
   $('res-copy').addEventListener('click', function () {
     var msg = $('res-msg'), ko = L('Copie impossible ici. Sélectionne le texte ci-dessus.', 'Copie impossible ici. Sélectionnez le texte ci-dessus.');

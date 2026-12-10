@@ -1,5 +1,5 @@
 /* Ozen : fonctionnement hors connexion */
-var CACHE = 'ozen-d2973beaf6';
+var CACHE = 'ozen-5d07896114';
 var FILES = ["./", "index.html", "manifest.webmanifest", "fonts/fonts.css", "vendor/jspdf.umd.min.js", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png", "icons/apple-touch-icon.png", "fonts/dm-serif-display-400.woff2", "fonts/manrope-400.woff2", "fonts/manrope-500.woff2", "fonts/manrope-600.woff2", "fonts/manrope-700.woff2", "fonts/manrope-800.woff2"];
 self.addEventListener('install', function (ev) {
   ev.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
