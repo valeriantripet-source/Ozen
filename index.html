@@ -453,7 +453,7 @@ button.mi-tr{cursor:pointer}
     </div>
     <button class="icon" id="mi-next" type="button" aria-label="Jour suivant" disabled>›</button>
   </div>
-  <p class="lead" style="margin-top:14px" data-vous="Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis vous choisissez le volume. Notez aussi vos boissons, le tout en ml. La nuit est comptée avant 06:00 et après 23:00.">Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis tu choisis le volume. Note aussi tes boissons, le tout en ml. La nuit est comptée avant 06:00 et après 23:00.</p>
+  <p class="lead" style="margin-top:14px" data-vous="Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis vous choisissez le volume. Notez aussi vos boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure. La nuit est comptée avant 06:00 et après 23:00.">Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis tu choisis le volume. Note aussi tes boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure. La nuit est comptée avant 06:00 et après 23:00.</p>
   <div class="card mi-card">
     <div class="mi-btns" id="mi-a">
       <button class="mi-add" type="button" data-mic="n">Miction</button>
@@ -1730,6 +1730,12 @@ button.mi-tr{cursor:pointer}
       if (seen[k] > ((x.drinks && x.drinks[k]) || 0)) { x.bu.splice(i, 1); seen[k]--; }
     }
   }
+  /* Un verre ajouté aujourd'hui depuis l'accueil, le Suivi ou la routine entre dans le calendrier à l'heure du moment, au volume par défaut */
+  function buStamp(x, k, n, d) {
+    var h = nowHM(), i;
+    if (d !== today() || !DRINKS[k]) return;
+    for (i = 0; i < n && x.bu.length < 40; i++) x.bu.push({ h: h, k: k, v: dml(k) });
+  }
   /* Boissons du jour en ml : celles notées avec une heure, plus celles du Suivi sans heure, au volume par défaut */
   function buStats(x) {
     var s = { total: 0, timed: 0, loose: [] }, seen = {}, k, n;
@@ -1781,7 +1787,7 @@ button.mi-tr{cursor:pointer}
       : st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '') + '.'
         + (st.nv && st.nv < st.n ? ' * Volume mesuré pour ' + st.nv + ' sur ' + st.n + '.' : '');
     $('mi-in').hidden = !bs.loose.length;
-    $('mi-in').textContent = 'Les boissons « sans heure » viennent du Suivi, avec un volume par défaut.';
+    $('mi-in').textContent = 'Les boissons « sans heure » ont été notées sans heure dans le Suivi, avec un volume par défaut.';
     $('mi-link').hidden = !(modOn('mictions') && st.n);
     $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
   }
@@ -2943,7 +2949,7 @@ button.mi-tr{cursor:pointer}
   function reward(k) {
     edit(function (x) {
       x.acts[k] = true;
-      if (k === 'eau') x.drinks.eau = Math.min(99, (x.drinks.eau || 0) + 1);
+      if (k === 'eau' && (x.drinks.eau || 0) < 99) { x.drinks.eau = (x.drinks.eau || 0) + 1; buStamp(x, 'eau', 1, today()); }
       if (EX[k].habit) x.habits[EX[k].habit] = true;
     }, today());
   }
@@ -3077,8 +3083,10 @@ button.mi-tr{cursor:pointer}
     if (!b) return;
     var k = b.closest('.drink').dataset.drink, delta = b.dataset.act === 'plus' ? 1 : -1;
     edit(function (x) {
-      var c = Math.max(0, Math.min(99, (x.drinks[k] || 0) + delta));
+      var was = x.drinks[k] || 0, c = Math.max(0, Math.min(99, was + delta));
       if (c) x.drinks[k] = c; else delete x.drinks[k];
+      /* un verre ajouté aujourd'hui prend l'heure du moment dans le calendrier mictionnel */
+      if (c > was) buStamp(x, k, 1, cur);
       if (metrics(x).water < 1) delete x.acts.eau;
     });
   });
@@ -3142,11 +3150,20 @@ button.mi-tr{cursor:pointer}
     if (!b) return;
     var n = +b.dataset.glass;
     edit(function (x) {
-      /* toucher le dernier verre plein le vide ; sinon on remplit jusqu'au verre touché */
-      var now = metrics(x).water, target = n === now ? n - 1 : n, gaz = Math.min(x.drinks.gaz || 0, target);
-      if (gaz) x.drinks.gaz = gaz; else delete x.drinks.gaz;
-      if (target - gaz) x.drinks.eau = target - gaz; else delete x.drinks.eau;
-      if (target >= 1) x.acts.eau = true; else delete x.acts.eau;
+      /* Les verres et le calendrier mictionnel tiennent le même compte.
+         Verre vide touché : on remplit jusqu'à lui, chaque verre ajouté entre dans le calendrier à l'heure du moment.
+         Verre plein touché : on retire un seul verre, le dernier noté, et sa ligne du calendrier avec lui. */
+      var now = metrics(x).water, last = -1, k;
+      if (n > now) {
+        x.drinks.eau = (x.drinks.eau || 0) + n - now;
+        buStamp(x, 'eau', n - now, today());
+      } else {
+        x.bu.forEach(function (e, j) { if (DRINKS[e.k] && DRINKS[e.k].water && (last < 0 || e.h >= x.bu[last].h)) last = j; });
+        k = last >= 0 ? x.bu[last].k : (x.drinks.eau ? 'eau' : 'gaz');
+        if (last >= 0) x.bu.splice(last, 1);
+        if (x.drinks[k] > 1) x.drinks[k]--; else delete x.drinks[k];
+      }
+      if (metrics(x).water >= 1) x.acts.eau = true; else delete x.acts.eau;
     }, today());
   });
   $('p-done').addEventListener('click', function () { finishStep(true); });
