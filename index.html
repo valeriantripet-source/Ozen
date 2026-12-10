@@ -421,8 +421,17 @@ select.inp{appearance:auto}
 .mi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mi-add{border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:14px 10px;min-height:64px;cursor:pointer;width:100%}
 .mi-add.alt{background:var(--soft);color:var(--ink)}
-.mi-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.mi-item{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:left}
+.mi-add.out{grid-column:1/-1;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:52px}
+#mi-quick{margin-top:4px}
+.mi-q{display:flex;flex-wrap:wrap;gap:6px}
+.mi-q button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.mi-tab{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mi-tr{display:grid;grid-template-columns:58px 1fr 1fr;gap:8px;align-items:start;padding:9px 12px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+button.mi-tr{cursor:pointer}
+.mi-th{border-top:0;background:var(--tint);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mi-tot{background:var(--tint);font-weight:800}
+.mi-tr b{font-weight:700;display:block}
+.mi-tr small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3;font-weight:600}
 .mi-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
 .mi-day{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 0 6px;display:grid;gap:4px;justify-items:center;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
 .mi-day[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -444,16 +453,27 @@ select.inp{appearance:auto}
     </div>
     <button class="icon" id="mi-next" type="button" aria-label="Jour suivant" disabled>›</button>
   </div>
-  <p class="lead" style="margin-top:14px">Un toucher à chaque passage aux toilettes : l'heure se note toute seule. La nuit est comptée avant 06:00 et après 23:00.</p>
+  <p class="lead" style="margin-top:14px" data-vous="Un toucher à chaque passage aux toilettes : l'heure se note toute seule, le volume s'ajoute ensuite. Notez aussi vos boissons, le tout en ml. La nuit est comptée avant 06:00 et après 23:00.">Un toucher à chaque passage aux toilettes : l'heure se note toute seule, le volume s'ajoute ensuite. Note aussi tes boissons, le tout en ml. La nuit est comptée avant 06:00 et après 23:00.</p>
   <div class="card mi-card">
     <div class="mi-btns" id="mi-a">
       <button class="mi-add" type="button" data-mic="n">Miction</button>
       <button class="mi-add alt" type="button" data-mic="u">Avec envie pressante</button>
+      <button class="mi-add out" type="button" id="mi-bu-add">Boisson</button>
     </div>
-    <ul class="mi-list" id="mi-list" hidden></ul>
+    <p class="note" id="mi-msg" role="status" hidden></p>
+    <div id="mi-quick" hidden>
+      <p class="fl" id="mi-quick-l">Volume de cette miction, en ml</p>
+      <div class="mi-q" role="group" aria-labelledby="mi-quick-l">
+        <button type="button" data-qv="100">100</button><button type="button" data-qv="150">150</button><button type="button" data-qv="200">200</button><button type="button" data-qv="250">250</button><button type="button" data-qv="300">300</button><button type="button" data-qv="400">400</button><button type="button" data-qv="500">500</button><button type="button" data-qv="x">Autre</button>
+      </div>
+    </div>
+    <div class="mi-tab" id="mi-tab" hidden>
+      <div class="mi-tr mi-th" aria-hidden="true"><span>Heure</span><span>Bu</span><span>Uriné</span></div>
+      <div id="mi-rows"></div>
+      <div class="mi-tr mi-tot"><span>Total</span><span id="mi-tbu"></span><span id="mi-tur"></span></div>
+    </div>
     <p class="note" id="mi-sum" hidden></p>
     <p class="note" id="mi-in" hidden></p>
-    <p class="note" id="mi-msg" role="status" hidden></p>
   </div>
 
   <h2 class="sh">7 derniers jours</h2>
@@ -844,6 +864,15 @@ select.inp{appearance:auto}
 .fam li::before{content:none}
 .fam b{display:block;font-weight:700;line-height:1.25}
 .fam small{display:block;color:var(--muted);font-size:13px}
+.rcap{font-weight:700;margin:14px 0 6px}
+.rwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rtab{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:7px 8px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+.rtab th{border-top:0;background:var(--tint);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rtab .r{text-align:right}
+.rtab .wrap{white-space:normal;min-width:110px}
+.rtab tr.tot td{background:var(--tint);font-weight:800}
+.rfoot{font-size:12.5px;color:var(--muted);margin-top:6px}
 .tips{margin:6px 0 0;padding-left:18px}
 .tips li + li{margin-top:4px}
 .alert{border-left:4px solid var(--bad)}
@@ -1177,7 +1206,7 @@ select.inp{appearance:auto}
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, selles: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null, mic: [], lev: '', cou: '', v: 2 }; }
+  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, selles: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null, mic: [], bu: [], lev: '', cou: '', v: 2 }; }
   function cleanNote(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 280); }
   function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function nj(n) { return n + (n > 1 ? ' jours' : ' jour'); }
@@ -1222,6 +1251,11 @@ select.inp{appearance:auto}
     if (Array.isArray(v.mic)) v.mic.slice(0, 40).forEach(function (m) {
       if (m && typeof m.h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(m.h)) x.mic.push({ h: m.h, v: typeof m.v === 'number' && m.v >= 0 && m.v <= 1500 ? Math.round(m.v) : null, u: m.u === true, f: m.f === true });
     });
+    /* boissons horodatées du calendrier : heure, type, volume en ml. Jamais plus nombreuses que le compteur du type */
+    if (Array.isArray(v.bu)) v.bu.slice(0, 40).forEach(function (b) {
+      if (b && typeof b.h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.h) && typeof b.k === 'string' && DRINKS[b.k] && typeof b.v === 'number' && b.v >= 1 && b.v <= 3000) x.bu.push({ h: b.h, k: b.k, v: Math.round(b.v) });
+    });
+    trimBu(x);
     if (typeof v.lev === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.lev)) x.lev = v.lev;
     if (typeof v.cou === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.cou)) x.cou = v.cou;
     if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= (old ? 2 : 5)) x.urg = old ? Math.round(v.urg) * 2 : Math.round(v.urg);
@@ -1674,29 +1708,116 @@ select.inp{appearance:auto}
     }, d);
   }
   function nowHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
-  function micLabel(x, m) {
-    return [m.h, m.v !== null ? m.v + ' ml' : '', m.u ? 'pressante' : '', m.f ? 'fuite' : '', micNight(x, m.h) ? 'nuit' : ''].filter(function (p) { return !!p; }).join(' · ');
+  /* Volume par défaut d'une boisson, en ml : propositions de l'appli, modifiables à chaque saisie */
+  var DML = { eau: 250, gaz: 250, tisane: 200, lait: 200, vegetal: 200, eauaro: 250, sirop: 250, siropsucre: 250, cocasc: 330, sodazero: 330, jus: 200, smoothie: 250, isoton: 500, soda: 330, agrumes: 200, bierena: 330, energie: 250, alcool: 150, biere: 330, vin: 100, fort: 50, the: 200, coca: 330, pepsi: 330, mate: 330, cafe: 100, redbull: 250, monster: 500 };
+  var DOLD = { the: 'Thé', coca: 'Coca', pepsi: 'Pepsi', mate: 'Maté', cafe: 'Café', redbull: 'Boisson énergisante', monster: 'Boisson énergisante' };
+  function dml(k) { return DML[k] || 250; }
+  function dname(k) { var n = document.querySelector('.drink[data-drink="' + k + '"] b'); return n ? n.textContent : (DOLD[k] || 'Boisson'); }
+  function fmtDay(d) { var p = parse(d); return ['di', 'lu', 'ma', 'me', 'je', 've', 'sa'][p.getDay()] + ' ' + pad(p.getDate()) + '.' + pad(p.getMonth() + 1) + '.'; }
+  function fmtMl(n) { n = Math.round(n); return n >= 1000 ? Math.floor(n / 1000) + ' ' + ('00' + (n % 1000)).slice(-3) : String(n); }
+  /* Une boisson horodatée compte aussi dans le compteur du Suivi : on retire les plus récentes si le compteur a baissé */
+  function trimBu(x) {
+    var seen = {}, i, k;
+    if (!x.bu) { x.bu = []; return; }
+    x.bu.sort(function (p, q) { return p.h < q.h ? -1 : p.h > q.h ? 1 : 0; });
+    for (i = 0; i < x.bu.length; i++) seen[x.bu[i].k] = (seen[x.bu[i].k] || 0) + 1;
+    for (i = x.bu.length - 1; i >= 0; i--) {
+      k = x.bu[i].k;
+      if (seen[k] > ((x.drinks && x.drinks[k]) || 0)) { x.bu.splice(i, 1); seen[k]--; }
+    }
+  }
+  /* Boissons du jour en ml : celles notées avec une heure, plus celles du Suivi sans heure, au volume par défaut */
+  function buStats(x) {
+    var s = { total: 0, timed: 0, loose: [] }, seen = {}, k, n;
+    (x.bu || []).forEach(function (b) { s.timed++; s.total += b.v; seen[b.k] = (seen[b.k] || 0) + 1; });
+    for (k in x.drinks) {
+      n = x.drinks[k] - (seen[k] || 0);
+      if (n > 0 && DRINKS[k]) { s.loose.push({ k: k, n: n, v: n * dml(k) }); s.total += n * dml(k); }
+    }
+    return s;
+  }
+  var micQuick = null;
+  function micFlags(x, m) { return [m.u ? 'pressante' : '', m.f ? 'fuite' : '', micNight(x, m.h) ? 'nuit' : ''].filter(function (p) { return !!p; }).join(' · '); }
+  /* Mictions et boissons du jour, dans l'ordre des heures */
+  function micTimeline(x) {
+    var rows = [];
+    (x.bu || []).forEach(function (b, i) { rows.push({ h: b.h, b: b, i: i }); });
+    x.mic.forEach(function (m, i) { rows.push({ h: m.h, m: m, i: i }); });
+    rows.sort(function (p, q) { return p.h < q.h ? -1 : p.h > q.h ? 1 : (p.b ? -1 : 1) - (q.b ? -1 : 1); });
+    return rows;
   }
   function renderMic(x) {
-    var st = micStats(x), list = $('mi-list'), eau = x.drinks.eau || 0, other = 0, k;
-    for (k in x.drinks) if (k !== 'eau') other += x.drinks[k];
-    list.textContent = '';
-    x.mic.forEach(function (m, i) {
-      var li = document.createElement('li'), b = mk('button', 'mi-item', micLabel(x, m));
-      b.type = 'button'; b.dataset.micidx = i; b.setAttribute('aria-label', 'Modifier la miction de ' + m.h);
-      li.appendChild(b); list.appendChild(li);
+    var st = micStats(x), bs = buStats(x), box = $('mi-rows'), q = micQuick && micQuick.d === cur && x.mic.some(function (m) { return m.h === micQuick.h && m.v === null; });
+    function cell(main, sub) { var c = document.createElement('span'); if (main) c.appendChild(mk('b', '', main)); if (sub) c.appendChild(mk('small', '', sub)); return c; }
+    box.textContent = '';
+    micTimeline(x).forEach(function (r) {
+      var b = mk('button', 'mi-tr');
+      b.type = 'button';
+      b.appendChild(cell(r.h));
+      if (r.b) {
+        b.dataset.buidx = r.i; b.setAttribute('aria-label', 'Modifier la boisson de ' + r.h);
+        b.appendChild(cell(fmtMl(r.b.v) + ' ml', dname(r.b.k))); b.appendChild(cell('', ''));
+      } else {
+        b.dataset.micidx = r.i; b.setAttribute('aria-label', 'Modifier la miction de ' + r.h);
+        b.appendChild(cell('', '')); b.appendChild(cell(r.m.v !== null ? fmtMl(r.m.v) + ' ml' : 'non mesuré', micFlags(x, r.m)));
+      }
+      box.appendChild(b);
     });
-    list.hidden = !st.n;
+    bs.loose.forEach(function (l) {
+      var d = mk('div', 'mi-tr');
+      d.appendChild(cell('', 'sans heure')); d.appendChild(cell(fmtMl(l.v) + ' ml', l.n + ' × ' + dname(l.k))); d.appendChild(cell('', ''));
+      box.appendChild(d);
+    });
+    $('mi-tab').hidden = !(st.n || bs.total);
+    $('mi-tbu').textContent = fmtMl(bs.total) + ' ml';
+    $('mi-tur').textContent = st.nv ? fmtMl(st.vol) + ' ml' + (st.nv < st.n ? ' *' : '') : '–';
+    $('mi-quick').hidden = !q;
     $('mi-sum').hidden = false;
     $('mi-sum').textContent = !st.n ? 'Aucune miction notée ce jour.'
-      : st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '')
-        + (st.nv ? ' · ' + st.vol + ' ml au total' + (st.nv > 1 ? ', de ' + st.vmin + ' à ' + st.vmax + ' ml' : '') : '') + '.';
-    $('mi-in').hidden = !st.nv;
-    $('mi-in').textContent = eau + other
-      ? 'Boissons notées ce jour : ' + eau + (eau > 1 ? " verres d'eau" : " verre d'eau") + ' (' + String(eau * 0.25).replace('.', ',') + ' l)' + (other ? ' et ' + other + (other > 1 ? ' autres boissons' : ' autre boisson') : '') + '.'
-      : L('Pense à noter aussi tes boissons, juste au-dessus.', 'Pensez à noter aussi vos boissons, juste au-dessus.');
+      : st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '') + '.'
+        + (st.nv && st.nv < st.n ? ' * Volume mesuré pour ' + st.nv + ' sur ' + st.n + '.' : '');
+    $('mi-in').hidden = !bs.loose.length;
+    $('mi-in').textContent = 'Les boissons « sans heure » viennent du Suivi, avec un volume par défaut.';
     $('mi-link').hidden = !(modOn('mictions') && st.n);
     $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
+  }
+  /* Saisie d'une boisson horodatée : elle s'ajoute aussi au compteur de son type dans le Suivi */
+  function openBu(idx) {
+    var x = days[cur] || blank(cur), b = idx >= 0 ? x.bu[idx] : null, box = $('e-fields'), h, sel, v, k, o, auto = !b;
+    if (idx >= 0 && !b) return;
+    ed = { kind: 'bu', id: b ? 'b' + idx : null, idx: idx, day: cur, armed: false };
+    $('e-title').textContent = (b ? 'Modifier ' : 'Ajouter ') + 'une boisson';
+    box.textContent = '';
+    function field(id, label, node) { var lab = mk('label', 'fl', label); lab.htmlFor = id; node.id = id; node.className = 'inp'; box.appendChild(lab); box.appendChild(node); return node; }
+    h = document.createElement('input'); h.type = 'time';
+    field('e-h', 'Heure', h).value = b ? b.h : (cur === today() ? nowHM() : '');
+    sel = document.createElement('select');
+    for (k in DRINKS) if ((S.drinks[k] && !DRINKS[k].old) || (b && b.k === k)) { o = mk('option', '', dname(k)); o.value = k; sel.appendChild(o); }
+    field('e-k', 'Boisson', sel).value = b ? b.k : 'eau';
+    v = document.createElement('input'); v.type = 'number'; v.min = 10; v.max = 3000; v.step = 1; v.inputMode = 'numeric';
+    field('e-v', 'Volume en ml', v).value = b ? b.v : dml('eau');
+    v.addEventListener('input', function () { auto = false; });
+    sel.addEventListener('change', function () { if (auto) v.value = dml(sel.value); });
+    $('e-del').hidden = !b; $('e-del').textContent = 'Supprimer';
+    $('e-err').hidden = true;
+    $('editor').hidden = false; $('editor').scrollTop = 0;
+    if (!b && !h.value) h.focus();
+  }
+  function saveBu() {
+    var h = $('e-h').value, k = $('e-k').value, v = Math.round(+$('e-v').value), idx = ed.idx, d = ed.day;
+    function err(s) { $('e-err').hidden = false; $('e-err').textContent = s; }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { err('Champ à remplir : Heure.'); return; }
+    if (!DRINKS[k]) { err('Champ à remplir : Boisson.'); return; }
+    if (!(v >= 10 && v <= 3000)) { err('Volume : un nombre entre 10 et 3000 ml.'); return; }
+    edit(function (x) {
+      var old = idx >= 0 ? x.bu[idx] : null;
+      if (old && old.k !== k) { if (x.drinks[old.k] > 1) x.drinks[old.k]--; else delete x.drinks[old.k]; }
+      if (!old || old.k !== k) x.drinks[k] = Math.min(99, (x.drinks[k] || 0) + 1);
+      if (old) x.bu[idx] = { h: h, k: k, v: v }; else x.bu.push({ h: h, k: k, v: v });
+      if (metrics(x).water >= 1 && d === today()) x.acts.eau = true;
+    }, d);
+    micMsg('');
+    closeEditor();
   }
   /* Les 7 derniers jours : une colonne par jour, la nuit en cuivre sous le jour */
   function renderMicWeek(t) {
@@ -1733,7 +1854,7 @@ select.inp{appearance:auto}
     }
     h = document.createElement('input'); h.type = 'time';
     field('e-h', 'Heure', h).value = m ? m.h : (cur === today() ? nowHM() : '');
-    v = document.createElement('input'); v.type = 'number'; v.min = 0; v.max = 1500; v.step = 10; v.inputMode = 'numeric'; v.placeholder = 'Mesuré au verre doseur';
+    v = document.createElement('input'); v.type = 'number'; v.min = 0; v.max = 1500; v.step = 1; v.inputMode = 'numeric'; v.placeholder = 'Mesuré au verre doseur';
     field('e-v', 'Volume en ml (facultatif)', v).value = m && m.v !== null ? m.v : '';
     yn('e-u', 'Envie pressante', m ? m.u : !!preset.u);
     yn('e-f', 'Fuite', m ? m.f : false);
@@ -1752,42 +1873,43 @@ select.inp{appearance:auto}
     micMsg('');
     closeEditor();
   }
-  /* Lignes du résumé : moyenne des jours notés, puis le détail des jours où des volumes ont été mesurés */
-  function micLines(N, t) {
-    var out = [], ns = [], ni = [], vols = [], i, d, x, st;
+  /* Résumé du calendrier : moyennes, un tableau de synthèse par jour, puis le détail heure par heure des 3 jours les plus récents */
+  function micSection(N, t) {
+    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], det = [], tables = [], i, d, x, st, bs, part = false;
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
-      if (!x || !x.mic || !x.mic.length) continue;
-      st = micStats(x); ns.push(st.n); ni.push(st.night);
-      if (st.nv) vols.push([d, x, st]);
+      if (!x || !((x.mic && x.mic.length) || (x.bu && x.bu.length))) continue;
+      st = micStats(x); bs = buStats(x);
+      if (st.n) { ns.push(st.n); ni.push(st.night); }
+      if (bs.total) bu.push(bs.total);
+      if (st.nv && st.nv === st.n) ur.push(st.vol);
+      if (st.nv && st.nv < st.n) part = true;
+      rows.push([fmtDay(d), st.n || '–', st.night || '–', st.urg || '–', st.leak || '–', bs.total ? fmtMl(bs.total) : '–', st.nv ? fmtMl(st.vol) + (st.nv < st.n ? ' *' : '') : '–', st.vmax !== null ? st.vmax : '–']);
+      if (st.nv || (x.bu && x.bu.length)) det.push([d, x, st, bs]);
     }
-    if (!ns.length) return out;
-    out.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
-    vols.slice(-6).forEach(function (r) {
-      var y = r[1], s = r[2], eau = y.drinks.eau || 0;
-      out.push(fmtDate(r[0]) + ' : ' + s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '') + (s.urg ? ', ' + s.urg + (s.urg > 1 ? ' pressantes' : ' pressante') : '')
-        + (s.leak ? ', ' + s.leak + (s.leak > 1 ? ' fuites' : ' fuite') : '') + ' ; ' + s.vol + ' ml au total' + (s.nv > 1 ? ', de ' + s.vmin + ' à ' + s.vmax + ' ml' : '') + (s.nv < s.n ? ' (' + s.nv + (s.nv > 1 ? ' volumes mesurés sur ' : ' volume mesuré sur ') + s.n + ')' : '')
-        + (y.lev || y.cou ? ' ; ' + [y.lev ? 'lever ' + y.lev : '', y.cou ? 'coucher ' + y.cou : ''].filter(function (p) { return !!p; }).join(', ') : '')
-        + (eau ? ' ; eau notée : ' + String(eau * 0.25).replace('.', ',') + ' l' : ''));
-      out.push('Détail : ' + y.mic.map(function (m) { return m.h + (m.v !== null ? ' ' + m.v + ' ml' : '') + (m.u ? ' (pressante)' : '') + (m.f ? ' (fuite)' : ''); }).join(' · '));
+    if (!rows.length) return null;
+    if (ns.length) l.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
+    if (bu.length) l.push('Boissons : ' + fmtMl(avg(bu)) + ' ml par jour en moyenne (' + nj(bu.length) + ')');
+    if (ur.length) l.push('Urine : ' + fmtMl(avg(ur)) + ' ml par jour en moyenne (' + nj(ur.length) + ' entièrement mesuré' + (ur.length > 1 ? 's' : '') + ')');
+    tables.push({ cap: 'Synthèse par jour', head: ['Jour', 'Mictions', 'Nuit', 'Pressantes', 'Fuites', 'Bu (ml)', 'Uriné (ml)', 'Max (ml)'], al: ['l', 'r', 'r', 'r', 'r', 'r', 'r', 'r'], w: [0.16, 0.12, 0.09, 0.14, 0.10, 0.13, 0.14, 0.12], rows: rows,
+      foot: (part ? '* Volume mesuré pour une partie des mictions seulement. ' : '') + 'Bu : boissons notées avec leur volume, plus celles du suivi sans heure, au volume par défaut de l\'appli.' });
+    det.slice(-3).forEach(function (r) {
+      var y = r[1], s = r[2], b = r[3], tr = [];
+      micTimeline(y).forEach(function (e) {
+        if (e.b) tr.push([e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
+        else tr.push([e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non mesuré' : '', micFlags(y, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
+      });
+      b.loose.forEach(function (o) { tr.push(['–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure, volume par défaut']); });
+      tr.push(['Total', '', b.total ? fmtMl(b.total) : '–', s.nv ? fmtMl(s.vol) + (s.nv < s.n ? ' *' : '') : '–', s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '')]);
+      tables.push({ cap: 'Détail du ' + fmtLong(r[0]), head: ['Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'r', 'r', 'l'], w: [0.11, 0.27, 0.12, 0.14, 0.36], rows: tr, total: true, wrap: [1, 4] });
     });
-    return out;
-  }
-  function saveAct() {
-    var a = cleanAct({ id: ed.id || newId(), nom: $('e-nom').value, pts: parseInt($('e-pts').value, 10), mins: parseInt($('e-mins').value, 10) });
-    if (!a) { $('e-err').hidden = false; $('e-err').textContent = 'Champ à remplir : Nom.'; return; }
-    setSettings(function (s) {
-      var at = -1;
-      s.custom.forEach(function (c, i) { if (c.id === a.id) at = i; });
-      if (at >= 0) s.custom[at] = a;
-      else if (s.custom.length < 10) { s.custom.push(a); s.routine['c_' + a.id] = true; }
-    });
-    closeEditor();
+    return { t: 'Calendrier mictionnel', l: l, tables: tables };
   }
   function saveEditor() {
     if (!ed) return;
     if (ed.kind === 'act') { saveAct(); return; }
     if (ed.kind === 'mic') { saveMic(); return; }
+    if (ed.kind === 'bu') { saveBu(); return; }
     var F = FORMS[ed.kind], raw = { id: ed.id || newId() }, old = ed.id ? findItem(ed.kind, ed.id) : null, missing = null, item;
     F.fields.forEach(function (f) { raw[f[0]] = $('e-' + f[0]).value; });
     if (ed.kind === 'q') raw.done = old ? old.done : false;
@@ -1816,6 +1938,19 @@ select.inp{appearance:auto}
     if (!ed || !ed.id) return;
     if (!ed.armed) { ed.armed = true; $('e-del').textContent = 'Confirmer la suppression'; return; }
     var F = FORMS[ed.kind], id = ed.id;
+    if (ed.kind === 'bu') {
+      var bi = ed.idx, bd = ed.day;
+      edit(function (x) {
+        var o = x.bu[bi];
+        if (!o) return;
+        x.bu.splice(bi, 1);
+        if (x.drinks[o.k] > 1) x.drinks[o.k]--; else delete x.drinks[o.k];
+        if (metrics(x).water < 1) delete x.acts.eau;
+      }, bd);
+      micMsg('');
+      closeEditor();
+      return;
+    }
     if (ed.kind === 'mic') {
       var mi = ed.idx, md = ed.day;
       micEdit(function (x) { x.mic.splice(mi, 1); }, md);
@@ -1919,7 +2054,7 @@ select.inp{appearance:auto}
       if (ur.length) l.push('Envies pressantes : ' + fr(avg(ur)) + ' sur 5 en moyenne (' + nj(ur.length) + ' notés)');
       out.push({ t: 'Symptômes urinaires', l: l });
     }
-    if (modOn('mictions')) { l = micLines(N, t); if (l.length) out.push({ t: 'Calendrier mictionnel', l: l }); }
+    if (modOn('mictions')) { l = micSection(N, t); if (l) out.push(l); }
     if (n) {
       out.push({ t: 'Routines et habitudes', l: ['Objectif de ' + S.goal + ' points atteint : ' + nj(full), 'Points de routine : ' + fr(avg(pt)) + ' par jour en moyenne', 'Respiration ventrale : ' + nj(so) + ' ; étirements : ' + nj(et), 'Habitudes cochées : ' + fr(avg(hab)) + ' sur 7 en moyenne'] });
       l = ['Eau : ' + fr(avg(eau)) + ' verres de 25 cl par jour en moyenne'];
@@ -2000,12 +2135,27 @@ select.inp{appearance:auto}
       var ul = mk('ul', 'tips');
       s.l.forEach(function (line) { ul.appendChild(mk('li', '', line)); });
       box.appendChild(mk('h3', '', s.t)); box.appendChild(ul);
+      (s.tables || []).forEach(function (tb) {
+        var wrap = mk('div', 'rwrap'), table = mk('table', 'rtab'), tr = document.createElement('tr');
+        tb.head.forEach(function (h, k) { var th = mk('th', tb.al[k] === 'r' ? 'r' : '', h); th.scope = 'col'; tr.appendChild(th); });
+        table.appendChild(tr);
+        tb.rows.forEach(function (r, ri) {
+          tr = document.createElement('tr');
+          if (tb.total && ri === tb.rows.length - 1) tr.className = 'tot';
+          r.forEach(function (c, k) { tr.appendChild(mk('td', (tb.al[k] === 'r' ? 'r' : '') + (tb.wrap && tb.wrap.indexOf(k) >= 0 ? ' wrap' : ''), String(c))); });
+          table.appendChild(tr);
+        });
+        box.appendChild(mk('p', 'rcap', tb.cap)); wrap.appendChild(table); box.appendChild(wrap);
+        if (tb.foot) box.appendChild(mk('p', 'rfoot', tb.foot));
+      });
     });
     $('res-msg').hidden = true;
   }
   function resumeText() {
     return ['Ozen : résumé ' + resSpan(resRange())].concat(resumeSections().map(function (s) {
-      return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n');
+      return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n') + (s.tables || []).map(function (tb) {
+        return '\n\n' + tb.cap + '\n' + tb.head.join(' | ') + '\n' + tb.rows.map(function (r) { return r.join(' | '); }).join('\n') + (tb.foot ? '\n' + tb.foot : '');
+      }).join('');
     })).join('\n\n');
   }
   /* ── Export PDF du résumé ── */
@@ -2125,6 +2275,41 @@ select.inp{appearance:auto}
         paint(COPPER); doc.circle(M + 1.2, y - 1.2, 0.7, 'F');
         ink(FOREST); doc.text(parts, M + 5, y);
         y += parts.length * 4.8 + 1.5;
+      });
+      (s.tables || []).forEach(function (tb) {
+        var ws = tb.w.map(function (f) { return f * CW; });
+        function at(k, px) { return tb.al[k] === 'r' ? px + ws[k] - 1.6 : px + 1.6; }
+        function opt(k) { return tb.al[k] === 'r' ? { align: 'right' } : {}; }
+        function header() {
+          var px = M;
+          paint(TINT); doc.rect(M, y - 4.3, CW, 6.2, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(MUTED);
+          tb.head.forEach(function (h, k) { put(h, at(k, px), y, opt(k)); px += ws[k]; });
+          y += 6.4;
+        }
+        need(26);
+        y += 2;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); ink(FOREST); put(tb.cap, M, y);
+        y += 6.5;
+        header();
+        tb.rows.forEach(function (r, ri) {
+          var last = tb.total && ri === tb.rows.length - 1, cells, lines = 1, hh, px = M;
+          doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6);
+          cells = r.map(function (c, k) { var a = doc.splitTextToSize(pdfSafe(String(c)), ws[k] - 3.2); lines = Math.max(lines, a.length); return a; });
+          hh = lines * 3.9 + 2.3;
+          if (y + hh > H - 22) { doc.addPage(); y = 26; header(); doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6); }
+          if (last) { paint(TINT); doc.rect(M, y - 4.1, CW, hh, 'F'); }
+          ink(FOREST);
+          cells.forEach(function (a, k) { doc.text(a, at(k, px), y, opt(k)); px += ws[k]; });
+          pen(RULE, 0.2); doc.line(M, y + hh - 4.1, M + CW, y + hh - 4.1);
+          y += hh;
+        });
+        if (tb.foot) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); ink(MUTED);
+          var fp = doc.splitTextToSize(pdfSafe(tb.foot), CW);
+          need(fp.length * 3.6 + 2); doc.text(fp, M, y + 0.5); y += fp.length * 3.6 + 1;
+        }
+        y += 3;
       });
       y += 5;
     });
@@ -2367,6 +2552,7 @@ select.inp{appearance:auto}
     d = d || cur;
     var x = clone(days[d] || blank(d));
     fn(x);
+    trimBu(x);
     x.date = d; x.t = Date.now();
     days[d] = x; unsynced[d] = 1;
     saveLocal(); render(); queue(d);
@@ -2403,7 +2589,7 @@ select.inp{appearance:auto}
       x = blank(d);
       x.demo = true; x.t = now;
       x.gene = DEMO.gene[j]; x.selles = DEMO.selles[j]; x.urg = DEMO.urg[j]; x.nuit = DEMO.nuit[j];
-      x.drinks.eau = full ? 5 : 2;
+      x.drinks.eau = full ? 6 : 4;
       if (j % 3 === 0) x.drinks.gaz = 1;
       if (DEMO.alc[j]) x.drinks.alcool = DEMO.alc[j];
       if (full) {
@@ -2416,8 +2602,12 @@ select.inp{appearance:auto}
       if (DEMO.stress[j]) x.facteurs.stress = true;
       if (j === 1) x.transit = 'aucune';
       if (DEMO.notes[j]) x.note = DEMO.notes[j];
-      ['01:40', '03:20', '04:50'].slice(0, DEMO.nuit[j]).forEach(function (h) { x.mic.push({ h: h, v: j >= 11 ? 280 : null, u: false, f: false }); });
-      ['06:50', '09:15', '11:40', '14:05', '16:30', '19:10', '22:15'].forEach(function (h, i) { x.mic.push({ h: h, v: j >= 11 ? [320, 180, 240, 210, 260, 230, 190][i] : null, u: i < DEMO.urg[j], f: false }); });
+      ['01:40', '03:20', '04:50'].slice(0, DEMO.nuit[j]).forEach(function (h, i) { x.mic.push({ h: h, v: 200 + ((j + i) % 3) * 20, u: false, f: false }); });
+      ['06:50', '09:15', '11:40', '14:05', '16:30', '19:10', '22:15'].forEach(function (h, i) { x.mic.push({ h: h, v: [260, 150, 200, 170, 210, 190, 160][i] + ((j * 37 + i * 53) % 7 - 3) * 10, u: i < DEMO.urg[j], f: false }); });
+      ['07:30', '10:00', '12:30', '15:00', '17:30', '19:30'].slice(0, x.drinks.eau).forEach(function (h, i) { x.bu.push({ h: h, k: 'eau', v: i === 2 ? 300 : 250 }); });
+      if (x.drinks.gaz) x.bu.push({ h: '13:00', k: 'gaz', v: 250 });
+      ['20:00', '21:00', '21:45'].slice(0, x.drinks.alcool || 0).forEach(function (h) { x.bu.push({ h: h, k: 'alcool', v: 150 }); });
+      trimBu(x);
       days[d] = x; unsynced[d] = 1; list.push(d); n++;
     }
     saveLocal(); render();
@@ -2979,8 +3169,9 @@ select.inp{appearance:auto}
     u = b.dataset.mic === 'u';
     if (cur !== today()) { openMic(-1, { u: u }); return; }
     h = nowHM();
+    micQuick = { d: cur, h: h };
     micEdit(function (x) { x.mic.push({ h: h, v: null, u: u, f: false }); });
-    micMsg('Notée à ' + h + L(". Touche l'heure dans la liste pour la corriger.", ". Touchez l'heure dans la liste pour la corriger."));
+    micMsg('Miction notée à ' + h + '.');
   });
   $('mi-prev').addEventListener('click', function () { micMsg(''); go(-1); });
   $('mi-next').addEventListener('click', function () { micMsg(''); go(1); });
@@ -2990,9 +3181,21 @@ select.inp{appearance:auto}
     saveNote(); micMsg('');
     cur = b.dataset.date; follow = cur === today(); render();
   });
-  $('mi-list').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button[data-micidx]');
-    if (b) openMic(+b.dataset.micidx);
+  $('mi-rows').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button.mi-tr');
+    if (!b) return;
+    if (b.dataset.buidx !== undefined) openBu(+b.dataset.buidx); else openMic(+b.dataset.micidx);
+  });
+  $('mi-bu-add').addEventListener('click', function () { openBu(-1); });
+  $('mi-quick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-qv]'), q = micQuick, x = days[cur], i, idx = -1;
+    if (!b || !q || !x) return;
+    for (i = 0; i < x.mic.length; i++) if (x.mic[i].h === q.h && x.mic[i].v === null) idx = i;
+    micQuick = null;
+    if (idx < 0) { render(); return; }
+    if (b.dataset.qv === 'x') { render(); openMic(idx); return; }
+    micEdit(function (y) { if (y.mic[idx]) y.mic[idx].v = +b.dataset.qv; });
+    micMsg('Miction de ' + q.h + ' : ' + b.dataset.qv + ' ml.');
   });
   $('e-cancel').addEventListener('click', closeEditor);
   $('nuit').addEventListener('click', function (ev) {
