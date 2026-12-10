@@ -866,7 +866,9 @@ button.mi-tr{cursor:pointer}
 .fam small{display:block;color:var(--muted);font-size:13px}
 .rcap{font-weight:700;margin:14px 0 6px}
 .rwrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.rtab th{position:sticky;top:0}
+.rtab th{position:sticky;top:0;z-index:2}
+.rtab tr:first-child th{height:28px;padding-top:0;padding-bottom:0}
+.rtab tr.day th{top:28px;z-index:1;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;padding-top:8px;padding-bottom:8px}
 .rtab{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
 .rtab th,.rtab td{padding:7px 5px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
 .rtab th{border-top:0;background:var(--tint);font-size:10px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
@@ -1834,7 +1836,7 @@ button.mi-tr{cursor:pointer}
       if (s.night) { a = document.createElement('i'); a.className = 'nt'; a.style.height = (s.night / max * 100) + '%'; col.appendChild(a); }
       if (s.n - s.night) { a = document.createElement('i'); a.style.height = ((s.n - s.night) / max * 100) + '%'; col.appendChild(a); }
       b.appendChild(col);
-      b.appendChild(mk('span', 'd', DOW[parse(r[0]).getDay()]));
+      b.appendChild(mk('span', 'd', DOW[parse(r[0]).getDay()] + ' ' + parse(r[0]).getDate()));
       box.appendChild(b);
     });
     $('mi-avg').hidden = !ns.length;
@@ -1878,7 +1880,7 @@ button.mi-tr{cursor:pointer}
   }
   /* Résumé du calendrier : moyennes, puis un seul tableau pour toute la période, heure par heure, avec une ligne de total par jour */
   function micSection(N, t) {
-    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], tot = [], i, d, x, st, bs, part = false, loose = false, first;
+    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], tot = [], band = [], i, d, x, st, bs, part = false, loose = false, lab;
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
       if (!x || !((x.mic && x.mic.length) || (x.bu && x.bu.length))) continue;
@@ -1888,22 +1890,25 @@ button.mi-tr{cursor:pointer}
       if (st.nv && st.nv === st.n) ur.push(st.vol);
       if (st.nv < st.n) part = true;
       if (bs.loose.length) loose = true;
-      first = true;
+      /* chaque jour s'ouvre sur un bandeau à son nom et se ferme sur son total */
+      lab = fmtLong(d) + ' ' + d.slice(0, 4);
+      lab = lab.charAt(0).toUpperCase() + lab.slice(1);
+      band[rows.length] = true;
+      rows.push([lab]);
       micTimeline(x).forEach(function (e) {
-        if (e.b) rows.push([first ? fmtDay(d) : '', e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
-        else rows.push([first ? fmtDay(d) : '', e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non noté' : '', micFlags(x, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
-        first = false;
+        if (e.b) rows.push([e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
+        else rows.push([e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non noté' : '', micFlags(x, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
       });
-      bs.loose.forEach(function (o) { rows.push([first ? fmtDay(d) : '', '–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure']); first = false; });
+      bs.loose.forEach(function (o) { rows.push(['–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure']); });
       tot[rows.length] = true;
-      rows.push([fmtDay(d), 'Total', '', bs.total ? fmtMl(bs.total) : '–', st.nv ? fmtMl(st.vol) + (st.nv < st.n ? ' *' : '') : '–',
+      rows.push(['Total', '', bs.total ? fmtMl(bs.total) : '–', st.nv ? fmtMl(st.vol) + (st.nv < st.n ? ' *' : '') : '–',
         st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '') + (st.leak ? ', ' + st.leak + (st.leak > 1 ? ' fuites' : ' fuite') : '') + (st.vmax !== null ? ' ; max ' + st.vmax + ' ml' : '')]);
     }
     if (!rows.length) return null;
     if (ns.length) l.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
     if (bu.length) l.push('Boissons : ' + fmtMl(avg(bu)) + ' ml par jour en moyenne (' + nj(bu.length) + ')');
     if (ur.length) l.push('Urine : ' + fmtMl(avg(ur)) + ' ml par jour en moyenne (' + nj(ur.length) + ')');
-    return { t: 'Calendrier mictionnel', l: l, tables: [{ cap: 'Boissons et mictions, heure par heure', head: ['Jour', 'Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'l', 'r', 'r', 'l'], w: [0.12, 0.10, 0.23, 0.11, 0.13, 0.31], rows: rows, tot: tot, wrap: [2, 5],
+    return { t: 'Calendrier mictionnel', l: l, tables: [{ cap: 'Boissons et mictions, heure par heure', head: ['Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'r', 'r', 'l'], w: [0.12, 0.27, 0.12, 0.13, 0.36], rows: rows, tot: tot, band: band, wrap: [1, 4],
       foot: [part ? '* Volume noté pour une partie des mictions seulement.' : '', loose ? 'Sans heure : boisson cochée dans le suivi, comptée au volume par défaut de l\'appli.' : ''].filter(function (p) { return !!p; }).join(' ') }] };
   }
   function saveEditor() {
@@ -2142,6 +2147,11 @@ button.mi-tr{cursor:pointer}
         table.appendChild(tr);
         tb.rows.forEach(function (r, ri) {
           tr = document.createElement('tr');
+          if (tb.band && tb.band[ri]) {
+            var th = mk('th', '', String(r[0])); th.colSpan = tb.head.length; th.scope = 'colgroup';
+            tr.className = 'day'; tr.appendChild(th); table.appendChild(tr);
+            return;
+          }
           if (tb.tot && tb.tot[ri]) tr.className = 'tot';
           r.forEach(function (c, k) { tr.appendChild(mk('td', (tb.al[k] === 'r' ? 'r' : '') + (tb.wrap && tb.wrap.indexOf(k) >= 0 ? ' wrap' : ''), String(c))); });
           table.appendChild(tr);
@@ -2156,7 +2166,7 @@ button.mi-tr{cursor:pointer}
     return ['Ozen : résumé ' + resSpan(resRange())].concat(resumeSections().map(function (s) {
       if (short) return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n') + (s.tables ? '\n- Tableau heure par heure : voir le PDF du résumé' : '');
       return s.t + '\n' + s.l.map(function (line) { return '- ' + line; }).join('\n') + (s.tables || []).map(function (tb) {
-        return '\n\n' + tb.cap + '\n' + tb.head.join(' | ') + '\n' + tb.rows.map(function (r) { return r.join(' | '); }).join('\n') + (tb.foot ? '\n' + tb.foot : '');
+        return '\n\n' + tb.cap + '\n' + tb.head.join(' | ') + '\n' + tb.rows.map(function (r, ri) { return tb.band && tb.band[ri] ? '\n' + r[0] : r.join(' | '); }).join('\n') + (tb.foot ? '\n' + tb.foot : '');
       }).join('');
     })).join('\n\n');
   }
@@ -2266,14 +2276,15 @@ button.mi-tr{cursor:pointer}
 
     /* rubriques : rien n'est coupé en bas de page. Une rubrique ou un tableau qui tient sur une page mais pas dans la place
        restante commence sur une nouvelle page ; un tableau plus long qu'une page n'est coupé qu'entre deux jours. */
-    var FULL = H - 22 - 24, HEAD = 6.4;
+    var FULL = H - 22 - 24, HEAD = 6.4, BAND = 8.6;
     function layout(tb) {
       var ws = tb.w.map(function (f) { return f * CW; }), groups = [], g = null, fp = null, total = 8.5 + HEAD;
       tb.rows.forEach(function (r, ri) {
         var last = !!(tb.tot && tb.tot[ri]), lines = 1, cells;
+        if (tb.band && tb.band[ri]) { g = { rows: [{ band: true, r: r, hh: BAND }], h: BAND, lab: String(r[0]) }; groups.push(g); total += BAND; return; }
         doc.setFont('helvetica', last ? 'bold' : 'normal'); doc.setFontSize(8.6);
         cells = r.map(function (c, k) { var a = doc.splitTextToSize(pdfSafe(String(c)), ws[k] - 3.2); lines = Math.max(lines, a.length); return a; });
-        if (!g) { g = { rows: [], h: 0, lab: r[0] }; groups.push(g); }
+        if (!g) { g = { rows: [], h: 0, lab: '' }; groups.push(g); }
         g.rows.push({ r: r, cells: cells, hh: lines * 3.9 + 2.3, last: last });
         g.h += lines * 3.9 + 2.3; total += lines * 3.9 + 2.3;
         if (last || !tb.tot) g = null;
@@ -2312,6 +2323,13 @@ button.mi-tr{cursor:pointer}
           y += HEAD;
         }
         function fresh() { doc.addPage(); y = 26; header(); }
+        /* bandeau du jour : pleine largeur, vert forêt, pour qu'on sache toujours de quel jour il s'agit */
+        function bandRow(label) {
+          y += 1.2;
+          paint(FOREST); doc.rect(M, y - 4.4, CW, 6.6, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.4); ink(IVORY); put(label, M + 2.4, y + 0.1);
+          y += BAND - 1.2;
+        }
         /* un tableau suivant le premier : entier s'il tient sur une page, sinon son premier jour avec le titre */
         if (ti > 0) { sh = L.total <= FULL ? L.total : 8.5 + HEAD + (L.groups[0] ? L.groups[0].h : 0); if (sh <= FULL && y + sh > H - 22) { doc.addPage(); y = 24; } }
         y += 2;
@@ -2325,7 +2343,8 @@ button.mi-tr{cursor:pointer}
           g.rows.forEach(function (rw) {
             var px = M;
             /* seul un jour plus long qu'une page entière peut encore être coupé : son nom est alors rappelé en tête de page */
-            if (y + rw.hh > H - 22) { fresh(); if (!rw.r[0] && !rw.last && g.lab) rw.cells[0] = [pdfSafe(g.lab)]; }
+            if (y + rw.hh > H - 22) { fresh(); if (!rw.band && g.lab) bandRow(g.lab + ' (suite)'); }
+            if (rw.band) { bandRow(g.lab); return; }
             doc.setFont('helvetica', rw.last ? 'bold' : 'normal'); doc.setFontSize(8.6);
             if (rw.last) { paint(TINT); doc.rect(M, y - 4.1, CW, rw.hh, 'F'); }
             ink(FOREST);
