@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Plan : espace calme sur une colonne. Ivoire dominant, vert forêt comme couleur de marque (carte du jour, boutons), sauge pour les surfaces, cuivre rare. Titres en serif, interface en grotesque, onglets en bas. */
-:root{--bg:#F5F3EB;--surface:#FCFBF6;--tint:#E7EBE3;--line:#DEDCCF;--ink:#183E34;--muted:#55695F;--accent:#183E34;--accent-ink:#F5F3EB;--soft:#D9E3D8;--copper:#9A6B45;--hero:#183E34;--hero-ink:#F5F3EB;--hero-soft:#2C5347;--hero-accent:#D8AE8B;--ok:#2E7D5B;--warn:#A16A12;--bad:#B4483C;--scrim:rgba(10,22,18,.55);--display:"DM Serif Display",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);color-scheme:dark}
+:root{--bg:#F5F3EB;--surface:#FCFBF6;--tint:#E7EBE3;--line:#DEDCCF;--ink:#183E34;--muted:#55695F;--accent:#183E34;--accent-ink:#F5F3EB;--soft:#D9E3D8;--copper:#9A6B45;--hero:#183E34;--hero-ink:#F5F3EB;--hero-soft:#2C5347;--hero-accent:#D8AE8B;--ok:#2E7D5B;--warn:#A16A12;--bad:#B4483C;--scrim:rgba(10,22,18,.55);--s3:#3F6F8F;--display:"DM Serif Display",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);--s3:#93BBD8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);--s3:#93BBD8;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
@@ -207,6 +207,7 @@ p{margin:0}
 .sub{font-weight:700;margin:16px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 label.sub{display:block}
+#transit{margin-top:8px}
 .note a{color:var(--ink);font-weight:700}
 textarea.inp{resize:vertical;min-height:64px;line-height:1.4}
 select.inp{appearance:auto}
@@ -300,11 +301,18 @@ select.inp{appearance:auto}
       <button type="button" data-gene="5" aria-pressed="false">5</button>
     </div>
     <div class="ends"><span>aucune</span><span>forte</span></div>
-    <p class="sub" id="transit-label">Transit</p>
-    <div class="chips" id="transit" role="group" aria-labelledby="transit-label">
-      <button type="button" data-transit="facile" aria-pressed="false">Selle facile</button>
-      <button type="button" data-transit="difficile" aria-pressed="false">Selle difficile</button>
-      <button type="button" data-transit="aucune" aria-pressed="false">Pas de selle</button>
+    <p class="sub" id="selles-label">Selles : difficulté du jour</p>
+    <div class="scale" id="selles" role="group" aria-labelledby="selles-label">
+      <button type="button" data-selles="0" aria-pressed="false">0</button>
+      <button type="button" data-selles="1" aria-pressed="false">1</button>
+      <button type="button" data-selles="2" aria-pressed="false">2</button>
+      <button type="button" data-selles="3" aria-pressed="false">3</button>
+      <button type="button" data-selles="4" aria-pressed="false">4</button>
+      <button type="button" data-selles="5" aria-pressed="false">5</button>
+    </div>
+    <div class="ends"><span>faciles</span><span>très difficiles</span></div>
+    <div class="chips" id="transit" role="group" aria-label="Transit">
+      <button type="button" data-transit="aucune" aria-pressed="false">Pas de selle aujourd'hui</button>
     </div>
     <div data-mod="urinaire">
       <p class="sub" id="nuit-label">Levers nocturnes pour uriner, la nuit dernière</p>
@@ -317,11 +325,15 @@ select.inp{appearance:auto}
         <button type="button" data-nuit="5" aria-pressed="false" aria-label="5 ou plus">5+</button>
       </div>
       <p class="sub" id="urg-label">Envies pressantes aujourd'hui</p>
-      <div class="chips" id="urg" role="group" aria-labelledby="urg-label">
-        <button type="button" data-urg="0" aria-pressed="false">Aucune</button>
-        <button type="button" data-urg="1" aria-pressed="false">Quelques-unes</button>
-        <button type="button" data-urg="2" aria-pressed="false">Fréquentes</button>
+      <div class="scale" id="urg" role="group" aria-labelledby="urg-label">
+        <button type="button" data-urg="0" aria-pressed="false">0</button>
+        <button type="button" data-urg="1" aria-pressed="false">1</button>
+        <button type="button" data-urg="2" aria-pressed="false">2</button>
+        <button type="button" data-urg="3" aria-pressed="false">3</button>
+        <button type="button" data-urg="4" aria-pressed="false">4</button>
+        <button type="button" data-urg="5" aria-pressed="false">5</button>
       </div>
+      <div class="ends"><span>aucune</span><span>très fréquentes</span></div>
     </div>
     <p class="sub" id="fact-label">Facteurs du jour</p>
     <div class="chips" id="facteurs" role="group" aria-labelledby="fact-label">
@@ -435,6 +447,19 @@ select.inp{appearance:auto}
 .linkbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px;min-height:48px}
 #res-body h3{margin-top:16px}
 #res-body h3:first-child{margin-top:0}
+#res-chart svg{display:block;width:100%;height:auto}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;font-size:13px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.lg{width:28px;height:10px;fill:none;stroke-width:2}
+.lg-g,.rs-g{stroke:var(--ink)}
+.lg-s,.rs-s{stroke:var(--copper)}
+.lg-u,.rs-u{stroke:var(--s3)}
+.lg-s line,.rs-s{stroke-dasharray:5 3}
+.lg-u line,.rs-u{stroke-dasharray:1.5 3.5;stroke-linecap:round}
+.lg-g circle,.rm-g{fill:var(--ink);stroke:none}
+.lg-s rect,.rm-s{fill:var(--copper);stroke:none}
+.lg-u path,.rm-u{fill:var(--s3);stroke:none}
+.rs-g,.rs-s,.rs-u{fill:none;stroke-width:2}
 .wide + .wide{margin-top:8px}
 .back{display:inline-block;margin-top:8px;color:var(--muted);font-weight:700;text-decoration:none;font-size:14px}
 .note{color:var(--muted);font-size:13px;margin-top:10px}
@@ -558,6 +583,16 @@ select.inp{appearance:auto}
     <label class="fl" for="res-doc">Médecin</label>
     <select class="inp" id="res-doc"><option value="">Tous les médecins</option></select>
   </div>
+  <div class="card">
+    <div class="card-h"><h3>Courbes de la période</h3></div>
+    <div id="res-chart"></div>
+    <ul class="legend">
+      <li><svg class="lg lg-g" viewBox="0 0 28 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5"/><circle cx="14" cy="5" r="3"/></svg>Gêne</li>
+      <li><svg class="lg lg-s" viewBox="0 0 28 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5"/><rect x="11" y="2" width="6" height="6"/></svg>Selles (difficulté)</li>
+      <li id="lg-urg"><svg class="lg lg-u" viewBox="0 0 28 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5"/><path d="M14 1l4 7.5h-8z"/></svg>Envies pressantes</li>
+    </ul>
+    <p class="note">Les trois échelles vont de 0 à 5.</p>
+  </div>
   <div class="card"><div id="res-body"></div></div>
   <button class="solid wide" id="res-pdf" type="button">Exporter en PDF</button>
   <button class="solid wide ghost" id="res-copy" type="button">Copier le texte</button>
@@ -643,7 +678,7 @@ select.inp{appearance:auto}
     <p class="group">Suivi</p>
     <label class="sw"><span><b>Boissons</b><small>Eau, sirop, alcool et charge irritante</small></span><input type="checkbox" id="m-boissons" data-modsw="boissons" checked></label>
     <label class="sw"><span><b>Habitudes</b><small>La liste à cocher</small></span><input type="checkbox" id="m-habitudes" data-modsw="habitudes" checked></label>
-    <label class="sw"><span><b>Bilan du soir</b><small>Gêne, transit, facteurs et note du jour</small></span><input type="checkbox" id="m-bilan" data-modsw="bilan" checked></label>
+    <label class="sw"><span><b>Bilan du soir</b><small>Gêne, selles, facteurs et note du jour</small></span><input type="checkbox" id="m-bilan" data-modsw="bilan" checked></label>
     <label class="sw"><span><b>Symptômes urinaires</b><small>Levers nocturnes et envies pressantes, dans le bilan</small></span><input type="checkbox" id="m-urinaire" data-modsw="urinaire" checked></label>
     <p class="group">Onglets</p>
     <label class="sw"><span><b>Exercices</b><small>Les exercices minutés, un par un</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
@@ -1054,7 +1089,7 @@ select.inp{appearance:auto}
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null }; }
+  function blank(d) { return { date: d, t: 0, drinks: {}, habits: {}, gene: null, transit: null, selles: null, facteurs: {}, note: '', acts: {}, nuit: null, urg: null, v: 2 }; }
   function cleanNote(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 280); }
   function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function nj(n) { return n + (n > 1 ? ' jours' : ' jour'); }
@@ -1082,14 +1117,19 @@ select.inp{appearance:auto}
       HABITS.forEach(function (h) { if (v.habits[h] === true) x.habits[h] = true; });
     }
     if (typeof v.gene === 'number' && v.gene >= 0 && v.gene <= 5) x.gene = Math.round(v.gene);
-    if (TRANSIT.indexOf(v.transit) >= 0) x.transit = v.transit;
+    /* avant la version 2 : transit en trois choix et envies pressantes de 0 à 2 ; on les ramène aux échelles de 0 à 5 */
+    var old = v.v !== 2;
+    if (v.transit === 'aucune') x.transit = 'aucune';
+    if (typeof v.selles === 'number' && v.selles >= 0 && v.selles <= 5) x.selles = Math.round(v.selles);
+    else if (old && v.transit === 'facile') x.selles = 0;
+    else if (old && v.transit === 'difficile') x.selles = 3;
     if (v.facteurs && typeof v.facteurs === 'object') FACTS.forEach(function (f) { if (v.facteurs[f] === true) x.facteurs[f] = true; });
     if (typeof v.note === 'string') x.note = cleanNote(v.note);
     if (v.acts && typeof v.acts === 'object') Object.keys(v.acts).forEach(function (a) {
       if (v.acts[a] === true && (ACTS_BASE.indexOf(a) >= 0 || /^c_[a-z0-9]{4,24}$/.test(a))) x.acts[a] = true;
     });
     if (typeof v.nuit === 'number' && v.nuit >= 0 && v.nuit <= 5) x.nuit = Math.round(v.nuit);
-    if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= 2) x.urg = Math.round(v.urg);
+    if (typeof v.urg === 'number' && v.urg >= 0 && v.urg <= (old ? 2 : 5)) x.urg = old ? Math.round(v.urg) * 2 : Math.round(v.urg);
     return x;
   }
 
@@ -1523,7 +1563,7 @@ select.inp{appearance:auto}
     }
     cmp(function (x) { return points(x) >= S.goal; }, 'Jours à ' + S.goal + ' points de routine ou plus', 'Jours en dessous');
     cmp(function (x) { return metrics(x).hab >= 4; }, 'Jours avec 4 habitudes cochées ou plus', 'Jours avec moins');
-    cmp(function (x) { return x.transit ? x.transit === 'facile' : null; }, 'Jours avec transit facile', 'Jours avec transit difficile ou absent');
+    cmp(function (x) { return x.selles === null ? null : (x.selles <= 1 ? true : (x.selles >= 3 ? false : null)); }, 'Jours avec selles faciles (0 ou 1)', 'Jours avec selles difficiles (3 ou plus)');
     cmp(function (x) { return !!x.facteurs.velo; }, 'Jours avec vélo', 'Jours sans');
     cmp(function (x) { return !!x.facteurs.assis; }, 'Jours longtemps assis', 'Jours sans');
     cmp(function (x) { return !!x.facteurs.stress; }, 'Jours avec stress', 'Jours sans');
@@ -1533,17 +1573,18 @@ select.inp{appearance:auto}
     return out;
   }
   function resumeSections() {
-    var N = resWeeks * 7, t = today(), from = shift(t, -(N - 1)), out = [], i, d, x, m, a, nu = [], ur = [0, 0, 0];
+    var N = resWeeks * 7, t = today(), from = shift(t, -(N - 1)), out = [], i, d, x, m, a, nu = [], ur = [], se = [], seHi = 0, ns = 0;
     function mine(it) { return !resDoc || it.doc === resDoc; }
-    var n = 0, g = [], g1 = [], g2 = [], hi = 0, tr = { facile: 0, difficile: 0, aucune: 0 }, full = 0, so = 0, et = 0, hab = [], eau = [], pt = [], alcJ = 0, alcV = 0, fa = { velo: 0, assis: 0, stress: 0 }, notes = [], l;
+    var n = 0, g = [], g1 = [], g2 = [], hi = 0, full = 0, so = 0, et = 0, hab = [], eau = [], pt = [], alcJ = 0, alcV = 0, fa = { velo: 0, assis: 0, stress: 0 }, notes = [], l;
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
       if (!x) continue;
       n++; m = metrics(x);
       if (x.nuit !== null) nu.push(x.nuit);
-      if (x.urg !== null) ur[x.urg]++;
+      if (x.urg !== null) ur.push(x.urg);
+      if (x.selles !== null) { se.push(x.selles); if (x.selles >= 3) seHi++; }
+      if (x.transit === 'aucune') ns++;
       if (x.gene !== null) { g.push(x.gene); (i >= N / 2 ? g1 : g2).push(x.gene); if (x.gene >= 3) hi++; }
-      if (x.transit) tr[x.transit]++;
       if (points(x) >= S.goal) full++;
       pt.push(points(x));
       if (x.habits.souffle) so++;
@@ -1563,11 +1604,16 @@ select.inp{appearance:auto}
       if (g1.length >= 3 && g2.length >= 3) l.push('Moyenne de la première moitié de la période : ' + fr(avg(g1)) + ' ; de la seconde : ' + fr(avg(g2)));
     } else l.push('Aucune gêne notée sur la période');
     out.push({ t: 'Ressenti', l: l });
-    if (tr.facile + tr.difficile + tr.aucune) out.push({ t: 'Transit', l: ['Selle facile : ' + nj(tr.facile), 'Selle difficile : ' + nj(tr.difficile), 'Pas de selle : ' + nj(tr.aucune)] });
-    if (S.mods.urinaire !== false && (nu.length || ur[0] + ur[1] + ur[2])) {
+    if (se.length || ns) {
+      l = [];
+      if (se.length) { l.push('Difficulté des selles : ' + fr(avg(se)) + ' sur 5 en moyenne (' + nj(se.length) + ' notés)'); l.push('Selles difficiles (3 ou plus) : ' + nj(seHi)); }
+      if (ns) l.push('Jours sans selle : ' + nj(ns));
+      out.push({ t: 'Transit', l: l });
+    }
+    if (S.mods.urinaire !== false && (nu.length || ur.length)) {
       l = [];
       if (nu.length) l.push('Levers nocturnes : ' + fr(avg(nu)) + ' par nuit en moyenne (' + nj(nu.length).replace('jour', 'nuit') + ' notées, 5 = 5 ou plus)');
-      if (ur[0] + ur[1] + ur[2]) l.push('Envies pressantes : aucune ' + nj(ur[0]) + ', quelques-unes ' + nj(ur[1]) + ', fréquentes ' + nj(ur[2]));
+      if (ur.length) l.push('Envies pressantes : ' + fr(avg(ur)) + ' sur 5 en moyenne (' + nj(ur.length) + ' notés)');
       out.push({ t: 'Symptômes urinaires', l: l });
     }
     if (n) {
@@ -1589,6 +1635,47 @@ select.inp{appearance:auto}
     if (notes.length) out.push({ t: 'Notes du jour', l: notes.slice(-8) });
     return out;
   }
+  /* Les séries du résumé : gêne, difficulté des selles, envies pressantes, toutes de 0 à 5 */
+  function resumeSeries() {
+    var N = resWeeks * 7, t = today(), out = { N: N, from: shift(t, -(N - 1)), to: t, g: [], s: [], u: [], urg: S.mods.urinaire !== false && S.mods.bilan !== false }, i, x;
+    for (i = N - 1; i >= 0; i--) {
+      x = days[shift(t, -i)];
+      out.g.push(x && x.gene !== null ? x.gene : null);
+      out.s.push(x && x.selles !== null ? x.selles : null);
+      out.u.push(x && out.urg && x.urg !== null ? x.urg : null);
+    }
+    return out;
+  }
+  function drawResChart() {
+    var R = resumeSeries(), W = 320, H = 150, X0 = 22, XR = 6, T = 10, B = 116, cw = (W - X0 - XR) / (R.N - 1), svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' }), any = false, v;
+    svg.setAttribute('aria-label', 'Gêne, difficulté des selles' + (R.urg ? ' et envies pressantes' : '') + ', de 0 à 5, jour par jour sur ' + R.N + ' jours');
+    for (v = 0; v <= 5; v++) svg.appendChild(el('line', { x1: X0, y1: B - (B - T) * v / 5, x2: W - XR, y2: B - (B - T) * v / 5 }, 'grid'));
+    svg.appendChild(txt(X0 - 6, T + 3.5, '5', 'end')); svg.appendChild(txt(X0 - 6, B + 3.5, '0', 'end'));
+    svg.appendChild(txt(X0, H - 12, fmtDate(R.from), '')); svg.appendChild(txt(W - XR, H - 12, fmtDate(R.to), 'end'));
+    function serie(vals, cls, mark) {
+      var prev = null, r = R.N > 21 ? 2.4 : 3.2;
+      vals.forEach(function (val, i) {
+        if (val === null) { prev = null; return; }
+        var px = X0 + cw * i, py = B - (B - T) * val / 5;
+        any = true;
+        if (prev) svg.appendChild(el('line', { x1: prev[0], y1: prev[1], x2: px, y2: py }, 'rs-' + cls));
+        prev = [px, py];
+      });
+      vals.forEach(function (val, i) {
+        if (val === null) return;
+        var px = X0 + cw * i, py = B - (B - T) * val / 5;
+        if (mark === 'c') svg.appendChild(el('circle', { cx: px, cy: py, r: r }, 'rm-' + cls));
+        else if (mark === 's') svg.appendChild(el('rect', { x: px - r, y: py - r, width: 2 * r, height: 2 * r }, 'rm-' + cls));
+        else svg.appendChild(el('path', { d: 'M' + px + ' ' + (py - r * 1.3) + 'l' + (r * 1.2) + ' ' + (r * 2.2) + 'h-' + (r * 2.4) + 'z' }, 'rm-' + cls));
+      });
+    }
+    if (R.urg) serie(R.u, 'u', 't');
+    serie(R.s, 's', 's');
+    serie(R.g, 'g', 'c');
+    if (!any) svg.appendChild(txt(X0 + (W - X0 - XR) / 2, (T + B) / 2, 'Aucune note sur la période', 'mid'));
+    $('lg-urg').hidden = !R.urg;
+    var box = $('res-chart'); box.textContent = ''; box.appendChild(svg);
+  }
   function renderResume() {
     var box = $('res-body'), sel = $('res-doc'), o;
     if (resDoc && !docName(resDoc)) resDoc = '';
@@ -1597,6 +1684,7 @@ select.inp{appearance:auto}
     o = mk('option', '', 'Tous les médecins'); o.value = ''; sel.appendChild(o);
     C.docs.forEach(function (d) { o = mk('option', '', d.nom); o.value = d.id; sel.appendChild(o); });
     sel.value = resDoc;
+    drawResChart();
     box.textContent = '';
     resumeSections().forEach(function (s) {
       var ul = mk('ul', 'tips');
@@ -1637,15 +1725,15 @@ select.inp{appearance:auto}
     function pen(c, w) { doc.setDrawColor(c[0], c[1], c[2]); doc.setLineWidth(w); }
     function put(s, px, py, opt) { doc.text(pdfSafe(s), px, py, opt || {}); }
     function need(hh) { if (y + hh > H - 22) { doc.addPage(); y = 24; } }
-    var series = [], n = 0, g = [], full = 0, easy = 0;
+    var R = resumeSeries(), n = 0, g = [], full = 0, se = [], ur = [], BLUE = [63, 111, 143];
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
-      series.push(x && x.gene !== null ? x.gene : null);
       if (!x) continue;
       n++;
       if (x.gene !== null) g.push(x.gene);
       if (points(x) >= S.goal) full++;
-      if (x.transit === 'facile') easy++;
+      if (x.selles !== null) se.push(x.selles);
+      if (R.urg && x.urg !== null) ur.push(x.urg);
     }
 
     /* bandeau */
@@ -1660,7 +1748,7 @@ select.inp{appearance:auto}
 
     /* chiffres clés */
     y = 50;
-    var tiles = [[g.length ? fr(avg(g)) + ' / 5' : '-', 'Gêne moyenne'], [n + ' / ' + N, 'Jours avec saisie'], [String(full), 'Jours à ' + S.goal + ' points'], [String(easy), 'Jours avec transit facile']], tw = (CW - 12) / 4;
+    var tiles = [[g.length ? fr(avg(g)) + ' / 5' : '-', 'Gêne moyenne'], [se.length ? fr(avg(se)) + ' / 5' : '-', 'Difficulté des selles'], R.urg ? [ur.length ? fr(avg(ur)) + ' / 5' : '-', 'Envies pressantes'] : [n + ' / ' + N, 'Jours avec saisie'], [String(full), 'Jours à ' + S.goal + ' points']], tw = (CW - 12) / 4;
     tiles.forEach(function (tl, k) {
       var tx = M + k * (tw + 4);
       paint(TINT); doc.roundedRect(tx, y, tw, 22, 3, 3, 'F');
@@ -1669,28 +1757,49 @@ select.inp{appearance:auto}
     });
     y += 34;
 
-    /* courbe de la gêne sur 30 jours */
-    doc.setFont('times', 'normal'); doc.setFontSize(14); ink(FOREST); put('Gêne ressentie, jour par jour', M, y);
+    /* courbes de la période : gêne, selles, envies pressantes */
+    doc.setFont('times', 'normal'); doc.setFontSize(14); ink(FOREST); put(R.urg ? 'Gêne, selles et envies pressantes, jour par jour' : 'Gêne et selles, jour par jour', M, y);
     y += 6;
-    var cx = M + 8, cw = CW - 8, ch = 30, top = y, bot = y + ch, stepX = cw / (N - 1), prev = null;
+    var cx = M + 8, cw = CW - 8, ch = 36, top = y, bot = y + ch, stepX = cw / (N - 1), lx = cx, any = false;
     pen(RULE, 0.2);
     [0, 1, 2, 3, 4, 5].forEach(function (v) { var gy = bot - ch * v / 5; doc.line(cx, gy, cx + cw, gy); });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ink(MUTED);
     put('5', cx - 3, top + 1, { align: 'right' }); put('0', cx - 3, bot + 1, { align: 'right' });
     put(fmtDate(from), cx, bot + 5); put(fmtDate(t), cx + cw, bot + 5, { align: 'right' });
-    if (g.length) {
-      pen(FOREST, 0.6); paint(FOREST);
-      series.forEach(function (v, k) {
+    function mark(kind, px, py, r) {
+      if (kind === 'c') doc.circle(px, py, r, 'F');
+      else if (kind === 's') doc.rect(px - r, py - r, 2 * r, 2 * r, 'F');
+      else doc.triangle(px, py - r * 1.3, px + r * 1.2, py + r * 0.9, px - r * 1.2, py + r * 0.9, 'F');
+    }
+    function serie(vals, color, dash, kind) {
+      var prev = null;
+      pen(color, 0.55); paint(color); doc.setLineDashPattern(dash, 0);
+      vals.forEach(function (v, k) {
         if (v === null) { prev = null; return; }
         var px = cx + stepX * k, py = bot - ch * v / 5;
+        any = true;
         if (prev) doc.line(prev[0], prev[1], px, py);
-        doc.circle(px, py, 0.9, 'F');
         prev = [px, py];
       });
-    } else {
-      doc.setFontSize(9); put('Aucune gêne notée sur la période.', cx + cw / 2, top + ch / 2 + 1, { align: 'center' });
+      doc.setLineDashPattern([], 0);
+      vals.forEach(function (v, k) { if (v !== null) mark(kind, cx + stepX * k, bot - ch * v / 5, 0.9); });
     }
-    y = bot + 16;
+    function legend(label, color, dash, kind) {
+      pen(color, 0.55); paint(color); doc.setLineDashPattern(dash, 0);
+      doc.line(lx, bot + 11, lx + 9, bot + 11); doc.setLineDashPattern([], 0);
+      mark(kind, lx + 4.5, bot + 11, 0.9);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); ink(MUTED); put(label, lx + 11, bot + 12);
+      lx += 13 + doc.getTextWidth(pdfSafe(label)) + 8;
+    }
+    if (R.urg) serie(R.u, BLUE, [0.3, 1.3], 't');
+    serie(R.s, COPPER, [1.8, 1.1], 's');
+    serie(R.g, FOREST, [], 'c');
+    if (!any) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); ink(MUTED); put('Aucune note sur la période.', cx + cw / 2, top + ch / 2 + 1, { align: 'center' }); }
+    legend('Gêne', FOREST, [], 'c');
+    legend('Selles (difficulté)', COPPER, [1.8, 1.1], 's');
+    if (R.urg) legend('Envies pressantes', BLUE, [0.3, 1.3], 't');
+    put('Échelles de 0 à 5', W - M, bot + 12, { align: 'right' });
+    y = bot + 24;
 
     /* rubriques */
     resumeSections().slice(1).forEach(function (s) {
@@ -1923,7 +2032,7 @@ select.inp{appearance:auto}
   /* ── Routine du jour : des activités au choix, 10 points à atteindre ── */
   function routineState() {
     var t = today(), x = days[t] || blank(t);
-    return { pts: points(x), done: doneActs(x), noted: x.gene !== null || x.transit !== null || x.nuit !== null || x.urg !== null, water: metrics(x).water };
+    return { pts: points(x), done: doneActs(x), noted: x.gene !== null || x.transit !== null || x.selles !== null || x.nuit !== null || x.urg !== null, water: metrics(x).water };
   }
   function myRoutine() { return ACTS.filter(function (k) { return !!S.routine[k]; }); }
   function routineQueue() {
@@ -2004,6 +2113,9 @@ select.inp{appearance:auto}
     HABITS.forEach(function (h) { $('h-' + h).checked = !!x.habits[h]; });
     Array.prototype.forEach.call($('gene').children, function (b) {
       b.setAttribute('aria-pressed', String(x.gene !== null && +b.dataset.gene === x.gene));
+    });
+    Array.prototype.forEach.call($('selles').children, function (b) {
+      b.setAttribute('aria-pressed', String(x.selles !== null && +b.dataset.selles === x.selles));
     });
     Array.prototype.forEach.call($('transit').children, function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.transit === x.transit));
@@ -2338,6 +2450,12 @@ select.inp{appearance:auto}
     if (!b) return;
     var g = +b.dataset.gene;
     edit(function (x) { x.gene = x.gene === g ? null : g; });
+  });
+  $('selles').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-selles]');
+    if (!b) return;
+    var v = +b.dataset.selles;
+    edit(function (x) { x.selles = x.selles === v ? null : v; });
   });
   $('transit').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-transit]');
