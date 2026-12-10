@@ -1709,7 +1709,7 @@ select.inp{appearance:auto}
         + (st.nv ? ' · ' + st.vol + ' ml au total' + (st.nv > 1 ? ', de ' + st.vmin + ' à ' + st.vmax + ' ml' : '') : '') + '.';
     $('mi-in').hidden = !((v === 'b' && inRel) || st.nv);
     $('mi-in').textContent = eau + other
-      ? 'Boissons notées ce jour : ' + eau + (eau > 1 ? " verres d'eau" : " verre d'eau") + ' (' + fr(eau * 0.25) + ' l)' + (other ? ' et ' + other + (other > 1 ? ' autres boissons' : ' autre boisson') : '') + '.'
+      ? 'Boissons notées ce jour : ' + eau + (eau > 1 ? " verres d'eau" : " verre d'eau") + ' (' + String(eau * 0.25).replace('.', ',') + ' l)' + (other ? ' et ' + other + (other > 1 ? ' autres boissons' : ' autre boisson') : '') + '.'
       : L('Pense à noter aussi tes boissons, juste au-dessus.', 'Pensez à noter aussi vos boissons, juste au-dessus.');
     $('mi-link').hidden = !(modOn('mictions') && st.n);
     $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
@@ -1765,7 +1765,7 @@ select.inp{appearance:auto}
       out.push(fmtDate(r[0]) + ' : ' + s.n + (s.n > 1 ? ' mictions' : ' miction') + (s.night ? ', dont ' + s.night + ' la nuit' : '') + (s.urg ? ', ' + s.urg + (s.urg > 1 ? ' pressantes' : ' pressante') : '')
         + (s.leak ? ', ' + s.leak + (s.leak > 1 ? ' fuites' : ' fuite') : '') + ' ; ' + s.vol + ' ml au total' + (s.nv > 1 ? ', de ' + s.vmin + ' à ' + s.vmax + ' ml' : '') + (s.nv < s.n ? ' (' + s.nv + ' volumes mesurés sur ' + s.n + ')' : '')
         + (y.lev || y.cou ? ' ; ' + [y.lev ? 'lever ' + y.lev : '', y.cou ? 'coucher ' + y.cou : ''].filter(function (p) { return !!p; }).join(', ') : '')
-        + (eau ? ' ; eau notée : ' + fr(eau * 0.25) + ' l' : ''));
+        + (eau ? ' ; eau notée : ' + String(eau * 0.25).replace('.', ',') + ' l' : ''));
       out.push('Détail : ' + y.mic.map(function (m) { return m.h + (m.v !== null ? ' ' + m.v + ' ml' : '') + (m.u ? ' (pressante)' : '') + (m.f ? ' (fuite)' : ''); }).join(' · '));
     });
     return out;
