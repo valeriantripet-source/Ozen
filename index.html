@@ -423,6 +423,7 @@ select.inp{appearance:auto}
 .mi-add.alt{background:var(--soft);color:var(--ink)}
 .mi-add.out{grid-column:1/-1;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:52px}
 #mi-quick{margin-top:4px}
+#mi-qh{max-width:150px}
 .mi-q{display:flex;flex-wrap:wrap;gap:6px}
 .mi-q button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
 .mi-tab{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -462,6 +463,8 @@ button.mi-tr{cursor:pointer}
     </div>
     <p class="note" id="mi-msg" role="status" hidden></p>
     <div id="mi-quick" hidden>
+      <label class="fl" for="mi-qh">Heure de la miction</label>
+      <input class="inp" type="time" id="mi-qh">
       <p class="fl" id="mi-quick-l">Volume de cette miction, en ml</p>
       <div class="mi-q" role="group" aria-labelledby="mi-quick-l">
         <button type="button" data-qv="100">100</button><button type="button" data-qv="150">150</button><button type="button" data-qv="200">200</button><button type="button" data-qv="250">250</button><button type="button" data-qv="300">300</button><button type="button" data-qv="400">400</button><button type="button" data-qv="500">500</button><button type="button" data-qv="x">Autre</button><button type="button" data-qv="c">Annuler</button>
@@ -472,6 +475,7 @@ button.mi-tr{cursor:pointer}
       <div id="mi-rows"></div>
       <div class="mi-tr mi-tot"><span>Total</span><span id="mi-tbu"></span><span id="mi-tur"></span></div>
     </div>
+    <p class="note" id="mi-hint" hidden data-vous="Touchez une ligne pour corriger son heure ou son volume, ou pour la supprimer.">Touche une ligne pour corriger son heure ou son volume, ou pour la supprimer.</p>
     <p class="note" id="mi-sum" hidden></p>
     <p class="note" id="mi-in" hidden></p>
   </div>
@@ -1782,6 +1786,8 @@ button.mi-tr{cursor:pointer}
     $('mi-tbu').textContent = fmtMl(bs.total) + ' ml';
     $('mi-tur').textContent = st.nv ? fmtMl(st.vol) + ' ml' + (st.nv < st.n ? ' *' : '') : '–';
     $('mi-quick').hidden = !q;
+    if (q && document.activeElement !== $('mi-qh')) $('mi-qh').value = micQuick.h;
+    $('mi-hint').hidden = $('mi-tab').hidden;
     $('mi-sum').hidden = false;
     $('mi-sum').textContent = !st.n ? 'Aucune miction notée ce jour.'
       : st.n + (st.n > 1 ? ' mictions' : ' miction') + (st.night ? ', dont ' + st.night + ' la nuit' : '') + (st.urg ? ', ' + st.urg + (st.urg > 1 ? ' pressantes' : ' pressante') : '') + '.'
@@ -3251,7 +3257,7 @@ button.mi-tr{cursor:pointer}
     h = nowHM();
     micQuick = { d: cur, h: h, u: u };
     render();
-    micMsg(L('Choisis le volume pour enregistrer la miction de ', 'Choisissez le volume pour enregistrer la miction de ') + h + (u ? ' (envie pressante).' : '.'));
+    micMsg((u ? 'Miction avec envie pressante. ' : '') + L("Corrige l'heure si tu notes après coup, puis choisis le volume pour enregistrer.", "Corrigez l'heure si vous notez après coup, puis choisissez le volume pour enregistrer."));
   });
   $('mi-prev').addEventListener('click', function () { micMsg(''); go(-1); });
   $('mi-next').addEventListener('click', function () { micMsg(''); go(1); });
@@ -3267,15 +3273,19 @@ button.mi-tr{cursor:pointer}
     if (b.dataset.buidx !== undefined) openBu(+b.dataset.buidx); else openMic(+b.dataset.micidx);
   });
   $('mi-bu-add').addEventListener('click', function () { openBu(-1); });
+  $('mi-qh').addEventListener('change', function () {
+    if (micQuick && /^([01]\d|2[0-3]):[0-5]\d$/.test($('mi-qh').value)) micQuick.h = $('mi-qh').value;
+  });
   $('mi-quick').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button[data-qv]'), q = micQuick, v;
+    var b = ev.target.closest('button[data-qv]'), q = micQuick, v, h = $('mi-qh').value;
     if (!b || !q) return;
+    if (b.dataset.qv === 'c') { micQuick = null; micMsg(''); render(); return; }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { micMsg(L("Indique l'heure de la miction avant de choisir le volume.", "Indiquez l'heure de la miction avant de choisir le volume.")); $('mi-qh').focus(); return; }
     micQuick = null;
-    if (b.dataset.qv === 'c') { micMsg(''); render(); return; }
-    if (b.dataset.qv === 'x') { micMsg(''); render(); openMic(-1, { u: q.u, h: q.h }); return; }
+    if (b.dataset.qv === 'x') { micMsg(''); render(); openMic(-1, { u: q.u, h: h }); return; }
     v = +b.dataset.qv;
-    micEdit(function (x) { x.mic.push({ h: q.h, v: v, u: q.u, f: false }); }, q.d);
-    micMsg('Miction de ' + q.h + ' enregistrée : ' + v + ' ml.');
+    micEdit(function (x) { x.mic.push({ h: h, v: v, u: q.u, f: false }); }, q.d);
+    micMsg('Miction de ' + h + ' enregistrée : ' + v + ' ml.');
   });
   $('e-cancel').addEventListener('click', closeEditor);
   $('nuit').addEventListener('click', function (ev) {
