@@ -6,7 +6,7 @@
 <title>Ozen</title>
 <meta name="description" content="Ozen, carnet de bien-être quotidien : routine guidée, suivi et repères.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#183E34">
+<meta name="theme-color" content="#0F1D19">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ozen">
@@ -15,10 +15,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Plan : espace calme sur une colonne. Ivoire dominant, vert forêt comme couleur de marque (carte du jour, boutons), sauge pour les surfaces, cuivre rare. Titres en serif, interface en grotesque, onglets en bas. */
-:root{--bg:#F5F3EB;--surface:#FCFBF6;--tint:#E7EBE3;--line:#DEDCCF;--ink:#183E34;--muted:#55695F;--accent:#183E34;--accent-ink:#F5F3EB;--soft:#D9E3D8;--copper:#9A6B45;--hero:#183E34;--hero-ink:#F5F3EB;--hero-soft:#2C5347;--hero-accent:#D8AE8B;--ok:#2E7D5B;--warn:#A16A12;--bad:#B4483C;--scrim:rgba(10,22,18,.55);--s3:#3F6F8F;--display:"DM Serif Display",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);--s3:#93BBD8;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);--s3:#93BBD8;color-scheme:dark}
+/* Plan : espace calme sur une colonne. Une seule palette, la même de jour comme de nuit : fond vert nuit, surfaces vert profond, sauge claire pour les boutons, cuivre rare. Titres en serif, interface en grotesque, onglets en bas. */
+:root{--bg:#0F1D19;--surface:#162823;--tint:#1B312B;--line:#2A4039;--ink:#EDEFE5;--muted:#9FB3A7;--accent:#B7CBB8;--accent-ink:#0F1D19;--soft:#25433A;--copper:#D0A27D;--hero:#1F4A3E;--hero-ink:#F5F3EB;--hero-soft:#2F5E50;--hero-accent:#D8AE8B;--ok:#5CC195;--warn:#E0AE55;--bad:#EE8375;--scrim:rgba(4,10,8,.65);--s3:#93BBD8;--display:"DM Serif Display",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
@@ -1382,7 +1380,7 @@ button.mi-tr{cursor:pointer}
   };
   var SVG = 'http://www.w3.org/2000/svg';
   /* date de cette version, écrite à chaque publication */
-  var BUILD = '2026-12-11 19:12';
+  var BUILD = '2026-12-11 19:25';
   /* Indicatifs proposés : la Suisse et ses pays limitrophes. '' = autre pays, numéro gardé tel que saisi */
   var TELP = [['+41', _('Suisse'), '22 361 01 01'], ['+33', _('France'), '6 12 34 56 78'], ['+49', _('Allemagne'), '30 1234567'], ['+39', _('Italie'), '06 1234567'], ['+43', _('Autriche'), '1 2345678'], ['+423', _('Liechtenstein'), '234 56 78'], ['', _('Autre'), '+44 20 1234 5678']];
   /* Sépare un numéro enregistré en [indicatif, reste]. Sans indicatif reconnu : Suisse si le numéro est local, « Autre » sinon */
