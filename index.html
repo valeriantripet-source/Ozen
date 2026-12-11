@@ -98,6 +98,11 @@ p{margin:0}
 .wd small{font-size:11px}
 .week-cap{font-size:12px;opacity:.7;margin-top:8px}
 .hero-link{display:block;margin-top:8px;background:none;border:0;padding:8px 0 2px;color:var(--hero-accent);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.exo{margin-top:14px}
+.exo summary{font-weight:700;cursor:pointer;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.exo[open] summary{margin-bottom:4px}
+.hb-btns{display:flex;align-items:center;gap:16px;margin-top:8px}
+.hb-btns .textlink{padding:0}
 .next-rdv{display:flex;flex-direction:column;gap:2px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:18px;padding:12px 16px;text-decoration:none;color:var(--ink)}
 .next-rdv b{display:block;font-size:17px;font-weight:700}
 .next-rdv b::first-letter{text-transform:uppercase}
@@ -110,6 +115,9 @@ p{margin:0}
   <h1 class="vh" id="hello">Bonjour !</h1>
   <p class="vsub" data-vous="Prenez un moment pour vous.">Prends un moment pour toi.</p>
   <a class="next-rdv" id="home-remind" href="#suivi" hidden><span class="eyebrow">Bilan du soir</span><b data-vous="C'est l'heure de noter votre journée">C'est l'heure de noter ta journée</b><small>Deux touches suffisent.</small></a>
+
+  <div class="next-rdv" id="home-backup" hidden><span class="eyebrow">Sauvegarde</span><b id="hb-title"></b><small data-vous="Vos données ne vivent que sur cet appareil.">Tes données ne vivent que sur cet appareil.</small>
+    <span class="hb-btns"><button class="solid" type="button" id="hb-go">Sauvegarder</button><button class="textlink" type="button" id="hb-later">Plus tard</button></span></div>
 
   <section class="hero" aria-label="Routine du jour" data-mod="routine">
     <svg class="ripple" viewBox="0 0 150 150" aria-hidden="true"><circle cx="150" cy="0" r="34"/><circle cx="150" cy="0" r="58"/><circle cx="150" cy="0" r="82"/><circle cx="150" cy="0" r="106"/><circle cx="150" cy="0" r="130"/></svg>
@@ -125,8 +133,71 @@ p{margin:0}
     </button>
     <div class="week" id="week" role="img" aria-label="Routine des 7 derniers jours"></div>
     <p class="week-cap">7 derniers jours. Rond plein : objectif atteint.</p>
-    <a class="hero-link" href="#exercices" data-mod="exercices">Voir tous les exercices</a>
   </section>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}
+.card h3{font-size:21px;line-height:1.15}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.ex{display:flex;align-items:center;gap:12px}
+.ex > div{flex:1;min-width:0}
+.ex p{color:var(--muted);font-size:14px;margin-top:3px}
+.dur{font-size:12.5px;font-weight:700;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+.full{background:var(--tint);border-color:transparent}
+.okb{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.textlink{background:none;border:0;padding:6px 0 0;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.solid{flex:none;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:10px 16px;min-height:42px;cursor:pointer;white-space:nowrap}
+</style>
+  <details class="exo" id="exo-all" data-mod="exercices">
+    <summary>Tous les exercices</summary>
+  
+  <div class="card full ex">
+    <div><span class="dur num" id="x-rt-dur">Environ 12 min</span><h3>Ma routine</h3><p id="x-rt-sub"></p><button class="textlink" id="x-rt-custom" type="button">Personnaliser</button></div>
+    <button class="solid" id="x-rt-start" type="button">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="souffle">
+    <div><span class="dur num">5 minutes · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration ventrale</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
+    <button class="go" type="button" data-run="souffle">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="souffle2">
+    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration courte</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
+    <button class="go" type="button" data-run="souffle2">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="squat">
+    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Squat profond tenu</h3><p data-vous="Pieds à plat, dos long, coudes entre les genoux. Tenez-vous à un meuble si besoin.">Pieds à plat, dos long, coudes entre les genoux. Tiens-toi à un meuble si besoin.</p></div>
+    <button class="go" type="button" data-run="squat">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="enfant">
+    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Posture de l'enfant</h3><p data-vous="À genoux, front vers le sol, bras devant. Respirez dans le bas du dos.">À genoux, front vers le sol, bras devant. Respire dans le bas du dos.</p></div>
+    <button class="go" type="button" data-run="enfant">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="fessiers">
+    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des fessiers</h3><p data-vous="Sur le dos, cheville posée sur le genou opposé, ramenez la jambe vers vous. Changez de côté à mi-parcours.">Sur le dos, cheville posée sur le genou opposé, ramène la jambe vers toi. Change de côté à mi-parcours.</p></div>
+    <button class="go" type="button" data-run="fessiers">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="papillon">
+    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des adducteurs</h3><p data-vous="Assis, plantes de pieds jointes, laissez les genoux descendre vers le sol sans forcer.">Assis, plantes de pieds jointes, laisse les genoux descendre vers le sol sans forcer.</p></div>
+    <button class="go" type="button" data-run="papillon">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="repos">
+    <div><span class="dur num">3 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Relâchement allongé</h3><p data-vous="Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâchez le bassin à chaque expiration.">Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâche le bassin à chaque expiration.</p></div>
+    <button class="go" type="button" data-run="repos">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="pause">
+    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Pause active</h3><p data-vous="Levez-vous, marchez et étirez-vous pendant deux minutes.">Lève-toi, marche et étire-toi pendant deux minutes.</p></div>
+    <button class="go" type="button" data-run="pause">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="marche">
+    <div><span class="dur num">dans la journée · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Marche de 30 minutes</h3><p data-vous="À faire dans la journée, à votre rythme. Touchez « C'est fait » au retour.">À faire dans la journée, à ton rythme. Touche « C'est fait » au retour.</p></div>
+    <button class="go" type="button" data-run="marche">Lancer</button>
+  </div>
+  <div class="card ex" data-ex="eau">
+    <div><span class="dur num">1 verre · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Un verre d'eau</h3><p data-vous="Buvez-le tranquillement, par petites gorgées.">Bois-le tranquillement, par petites gorgées.</p></div>
+    <button class="go" type="button" data-run="eau">Lancer</button>
+  </div>
+  <div id="x-custom"></div>
+  <p class="note" data-vous="Allez jusqu'à une tension agréable, jamais jusqu'à la douleur.">Va jusqu'à une tension agréable, jamais jusqu'à la douleur.</p>
+  </details>
 
   <a class="next-rdv" id="home-rdv" href="#medecins" hidden><span class="eyebrow">Prochain rendez-vous</span><b id="home-rdv-when"></b><small id="home-rdv-who"></small></a>
 
@@ -350,71 +421,6 @@ select.inp{appearance:auto}
   </section>
 </section>
 
-<!-- ───────── Exercices ───────── -->
-<section id="view-exercices" class="view" hidden>
-<style>
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}
-.card h3{font-size:21px;line-height:1.15}
-.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.ex{display:flex;align-items:center;gap:12px}
-.ex > div{flex:1;min-width:0}
-.ex p{color:var(--muted);font-size:14px;margin-top:3px}
-.dur{font-size:12.5px;font-weight:700;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
-.full{background:var(--tint);border-color:transparent}
-.okb{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--ok)}
-.textlink{background:none;border:0;padding:6px 0 0;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.solid{flex:none;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:10px 16px;min-height:42px;cursor:pointer;white-space:nowrap}
-</style>
-  <h1 class="vh">Exercices</h1>
-  <p class="vsub" data-vous="Chaque activité faite rapporte des points pour votre objectif du jour.">Chaque activité faite rapporte des points pour ton objectif du jour.</p>
-  <div class="card full ex">
-    <div><span class="dur num" id="x-rt-dur">Environ 12 min</span><h3>Ma routine</h3><p id="x-rt-sub"></p><button class="textlink" id="x-rt-custom" type="button">Personnaliser</button></div>
-    <button class="solid" id="x-rt-start" type="button">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="souffle">
-    <div><span class="dur num">5 minutes · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration ventrale</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
-    <button class="go" type="button" data-run="souffle">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="souffle2">
-    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Respiration courte</h3><p data-vous="Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes.">Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.</p></div>
-    <button class="go" type="button" data-run="souffle2">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="squat">
-    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Squat profond tenu</h3><p data-vous="Pieds à plat, dos long, coudes entre les genoux. Tenez-vous à un meuble si besoin.">Pieds à plat, dos long, coudes entre les genoux. Tiens-toi à un meuble si besoin.</p></div>
-    <button class="go" type="button" data-run="squat">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="enfant">
-    <div><span class="dur num">1 minute · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Posture de l'enfant</h3><p data-vous="À genoux, front vers le sol, bras devant. Respirez dans le bas du dos.">À genoux, front vers le sol, bras devant. Respire dans le bas du dos.</p></div>
-    <button class="go" type="button" data-run="enfant">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="fessiers">
-    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des fessiers</h3><p data-vous="Sur le dos, cheville posée sur le genou opposé, ramenez la jambe vers vous. Changez de côté à mi-parcours.">Sur le dos, cheville posée sur le genou opposé, ramène la jambe vers toi. Change de côté à mi-parcours.</p></div>
-    <button class="go" type="button" data-run="fessiers">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="papillon">
-    <div><span class="dur num">2 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Étirement des adducteurs</h3><p data-vous="Assis, plantes de pieds jointes, laissez les genoux descendre vers le sol sans forcer.">Assis, plantes de pieds jointes, laisse les genoux descendre vers le sol sans forcer.</p></div>
-    <button class="go" type="button" data-run="papillon">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="repos">
-    <div><span class="dur num">3 minutes · 2 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Relâchement allongé</h3><p data-vous="Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâchez le bassin à chaque expiration.">Sur le dos, mollets posés sur une chaise, mains sur le ventre. Relâche le bassin à chaque expiration.</p></div>
-    <button class="go" type="button" data-run="repos">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="pause">
-    <div><span class="dur num">2 minutes · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Pause active</h3><p data-vous="Levez-vous, marchez et étirez-vous pendant deux minutes.">Lève-toi, marche et étire-toi pendant deux minutes.</p></div>
-    <button class="go" type="button" data-run="pause">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="marche">
-    <div><span class="dur num">dans la journée · 3 points</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Marche de 30 minutes</h3><p data-vous="À faire dans la journée, à votre rythme. Touchez « C'est fait » au retour.">À faire dans la journée, à ton rythme. Touche « C'est fait » au retour.</p></div>
-    <button class="go" type="button" data-run="marche">Lancer</button>
-  </div>
-  <div class="card ex" data-ex="eau">
-    <div><span class="dur num">1 verre · 1 point</span><span class="okb" hidden>Fait aujourd'hui</span><h3>Un verre d'eau</h3><p data-vous="Buvez-le tranquillement, par petites gorgées.">Bois-le tranquillement, par petites gorgées.</p></div>
-    <button class="go" type="button" data-run="eau">Lancer</button>
-  </div>
-  <div id="x-custom"></div>
-  <p class="note" data-vous="Allez jusqu'à une tension agréable, jamais jusqu'à la douleur.">Va jusqu'à une tension agréable, jamais jusqu'à la douleur.</p>
-</section>
-
 <!-- ───────── Progrès ───────── -->
 <!-- ───────── Mictions ───────── -->
 <section id="view-mictions" class="view" hidden>
@@ -427,6 +433,8 @@ select.inp{appearance:auto}
 #mi-quick{margin-top:4px}
 #mi-qh{max-width:150px}
 .mi-q{display:flex;flex-wrap:wrap;gap:6px}
+.mi-q button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mi-q button small{font-weight:600;opacity:.75;margin-left:4px}
 .mi-q button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
 .mi-tab{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .mi-tr{display:grid;grid-template-columns:58px 1fr 1fr;gap:8px;align-items:start;padding:9px 12px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
@@ -456,21 +464,22 @@ button.mi-tr{cursor:pointer}
     </div>
     <button class="icon" id="mi-next" type="button" aria-label="Jour suivant" disabled>›</button>
   </div>
-  <p class="lead" style="margin-top:14px" data-vous="Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis vous choisissez le volume. Notez aussi vos boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure. La nuit est comptée avant 06:00 et après 23:00.">Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis tu choisis le volume. Note aussi tes boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure. La nuit est comptée avant 06:00 et après 23:00.</p>
+  <p class="lead" style="margin-top:14px" data-vous="Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis vous choisissez le volume. Notez aussi vos boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure.">Un toucher à chaque passage aux toilettes : l'heure se note toute seule, puis tu choisis le volume. Note aussi tes boissons, en ml ; les verres de l'accueil s'ajoutent ici tout seuls, avec l'heure.</p>
+  <p class="note" id="mi-night" style="margin:-8px 0 12px"></p>
   <div class="card mi-card">
     <div class="mi-btns" id="mi-a">
       <button class="mi-add" type="button" data-mic="n">Miction</button>
       <button class="mi-add alt" type="button" data-mic="u">Avec envie pressante</button>
       <button class="mi-add out" type="button" id="mi-bu-add">Boisson</button>
     </div>
+    <p class="fl" id="mi-fav-l">Boisson en un toucher</p>
+    <div class="mi-q" id="mi-fav" role="group" aria-labelledby="mi-fav-l"></div>
     <p class="note" id="mi-msg" role="status" hidden></p>
     <div id="mi-quick" hidden>
       <label class="fl" for="mi-qh">Heure de la miction</label>
       <input class="inp" type="time" id="mi-qh">
       <p class="fl" id="mi-quick-l">Volume de cette miction, en ml</p>
-      <div class="mi-q" role="group" aria-labelledby="mi-quick-l">
-        <button type="button" data-qv="100">100</button><button type="button" data-qv="150">150</button><button type="button" data-qv="200">200</button><button type="button" data-qv="250">250</button><button type="button" data-qv="300">300</button><button type="button" data-qv="400">400</button><button type="button" data-qv="500">500</button><button type="button" data-qv="x">Autre</button><button type="button" data-qv="c">Annuler</button>
-      </div>
+      <div class="mi-q" id="mi-qv" role="group" aria-labelledby="mi-quick-l"></div>
     </div>
     <div class="mi-tab" id="mi-tab" hidden>
       <div class="mi-tr mi-th" aria-hidden="true"><span>Heure</span><span>Bu</span><span>Uriné</span></div>
@@ -486,7 +495,8 @@ button.mi-tr{cursor:pointer}
   <div class="mi-week" id="mi-week" role="group" aria-label="Mictions des 7 derniers jours"></div>
   <p class="mi-leg"><i></i>Jour<i class="nt"></i>Nuit<span data-vous="· Touchez un jour pour l'ouvrir.">· Touche un jour pour l'ouvrir.</span></p>
   <p class="note" id="mi-avg" hidden></p>
-  <a class="textlink mi-more" href="#resume" data-mod="resume">Voir le résumé pour le médecin</a>
+  <a class="textlink mi-more" href="#resume" data-mod="resume">Voir le résumé pour le médecin</a><br>
+  <button class="textlink mi-more" type="button" data-info="alerte">Quand consulter sans attendre</button>
 </section>
 
 <section id="view-progres" class="view" hidden>
@@ -499,6 +509,9 @@ button.mi-tr{cursor:pointer}
 .ax.mid{text-anchor:middle}
 .ax.now{fill:var(--ink);font-weight:800}
 .grid{stroke:var(--line);stroke-width:1}
+.ml-b{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ml-u{fill:none;stroke:var(--copper);stroke-width:2;stroke-dasharray:5 3;stroke-linejoin:round;stroke-linecap:round}
+.ml-bd{fill:var(--accent)}.ml-ud{fill:var(--copper)}
 .ln{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .pt{fill:var(--ink)}
 .pt.last{fill:var(--copper);stroke:var(--surface);stroke-width:2}
@@ -554,6 +567,12 @@ button.mi-tr{cursor:pointer}
     <div id="chart"></div>
     <p class="note">Barres : habitudes cochées sur 7. Barre cuivrée : objectif de routine atteint ce jour-là.</p>
     <p class="note" id="demo-note" data-vous="Données d'exemple. Votre graphique les remplace dès que vous avez noté votre gêne 3 jours.">Données d'exemple. Ton graphique les remplace dès que tu as noté ta gêne 3 jours.</p>
+  </div>
+  <div class="card" data-mod="mictions">
+    <div class="card-h"><h3>Boissons et urine</h3></div>
+    <div id="chart-ml"></div>
+    <p class="mi-leg"><i></i>Bu<i class="nt"></i>Uriné<span>· en ml, sur 14 jours</span></p>
+    <p class="note" id="chart-ml-note" hidden></p>
   </div>
   <div class="card">
     <div class="card-h"><button class="icon sm" id="cal-prev" type="button" aria-label="Mois précédent">‹</button><h3 id="cal-title">Ce mois-ci</h3><button class="icon sm" id="cal-next" type="button" aria-label="Mois suivant" disabled>›</button></div>
@@ -660,6 +679,13 @@ button.mi-tr{cursor:pointer}
     <p class="note" id="res-range" hidden></p>
     <label class="fl" for="res-doc">Médecin</label>
     <select class="inp" id="res-doc"><option value="">Tous les médecins</option></select>
+    <details class="res-opt" id="res-opt">
+      <summary>Contenu du résumé</summary>
+      <p class="note">Les rubriques décochées disparaissent de l'écran, du PDF et du texte copié.</p>
+      <div id="res-secs"></div>
+      <label class="fl" for="res-cal">Tableau du calendrier mictionnel</label>
+      <select class="inp" id="res-cal"><option value="0">Toute la période</option><option value="3">Les 3 derniers jours notés</option><option value="7">Les 7 derniers jours notés</option></select>
+    </details>
   </div>
   <div class="card">
     <div class="card-h"><h3>Courbes de la période</h3></div>
@@ -685,6 +711,7 @@ button.mi-tr{cursor:pointer}
 .fl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .inp{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tel-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 .tel-row select.inp{width:auto;max-width:168px;padding-left:10px;padding-right:6px}
 .seg button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 8px;min-height:48px;font-weight:700;cursor:pointer}
@@ -763,7 +790,7 @@ button.mi-tr{cursor:pointer}
     <label class="sw"><span><b>Symptômes urinaires</b><small>Levers nocturnes et envies pressantes, dans le bilan</small></span><input type="checkbox" id="m-urinaire" data-modsw="urinaire" checked></label>
     <label class="sw"><span><b>Calendrier mictionnel</b><small>Un onglet pour noter chaque miction en un toucher</small></span><input type="checkbox" id="m-mictions" data-modsw="mictions" checked></label>
     <p class="group">Onglets</p>
-    <label class="sw"><span><b>Exercices</b><small>La page des exercices minutés, ouverte depuis l'accueil</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
+    <label class="sw"><span><b>Exercices</b><small>La liste « Tous les exercices », sur l'accueil</small></span><input type="checkbox" id="m-exercices" data-modsw="exercices" checked></label>
     <label class="sw"><span><b>Progrès</b><small>Le graphique et les comparaisons</small><small id="m-progres-hint" hidden> · nécessite le bilan du soir</small></span><input type="checkbox" id="m-progres" data-modsw="progres" checked></label>
     <label class="sw"><span><b>Médecins</b><small>Coordonnées, rendez-vous, questions, traitements</small></span><input type="checkbox" id="m-medecins" data-modsw="medecins" checked></label>
     <label class="sw"><span><b>Repères</b><small>L'aide-mémoire, ouvert par le marque-page en haut de l'écran</small></span><input type="checkbox" id="m-reperes" data-modsw="reperes" checked></label>
@@ -800,6 +827,21 @@ button.mi-tr{cursor:pointer}
     <label class="sw"><span><b>Spiritueux ou cocktail</b><small>1 verre</small></span><input type="checkbox" id="d-fort" data-drinksw="fort"></label>
   </div>
 
+  <div class="card" id="mic-set" data-mod="mictions">
+    <h3>Calendrier mictionnel</h3>
+    <p class="lead" data-vous="Les mictions notées entre votre coucher et votre lever comptent comme nocturnes.">Les mictions notées entre ton coucher et ton lever comptent comme nocturnes.</p>
+    <div class="two-in">
+      <div><label class="fl" for="set-cou">Coucher</label><input class="inp" type="time" id="set-cou"></div>
+      <div><label class="fl" for="set-lev">Lever</label><input class="inp" type="time" id="set-lev"></div>
+    </div>
+    <label class="fl" for="set-qv">Volumes proposés pour une miction, en ml</label>
+    <input class="inp" type="text" id="set-qv" inputmode="numeric" autocomplete="off" placeholder="100, 150, 200, 250, 300, 400, 500">
+    <p class="note">De 1 à 8 valeurs, séparées par des virgules.</p>
+    <p class="note" id="dml-info" hidden></p>
+    <button class="textlink" id="dml-reset" type="button" hidden>Revenir aux volumes de boisson d'origine</button>
+    <p class="note" id="mic-set-msg" role="status" hidden></p>
+  </div>
+
   <div class="card" id="remind-set">
     <h3>Rappel du bilan du soir</h3>
     <p class="lead" data-vous="Choisissez l'heure à laquelle vous voulez faire votre bilan.">Choisis l'heure à laquelle tu veux faire ton bilan.</p>
@@ -823,6 +865,15 @@ button.mi-tr{cursor:pointer}
       <button class="edit" id="bk-cancel" type="button">Annuler</button>
     </div>
     <p class="note" id="bk-msg" role="status" hidden></p>
+  </div>
+
+  <div class="card" id="about-set">
+    <h3>Application</h3>
+    <p class="lead" id="app-ver"></p>
+    <button class="solid wide ghost" id="app-update" type="button">Chercher une mise à jour</button>
+    <p class="note" id="app-msg" role="status" hidden></p>
+    <button class="textlink" type="button" data-info="alerte">Quand consulter sans attendre</button><br>
+    <button class="textlink" type="button" data-info="conf" data-vous="Où vont vos données">Où vont tes données</button>
   </div>
 
   <div class="card" id="demo-set">
@@ -872,6 +923,8 @@ button.mi-tr{cursor:pointer}
 .fam li::before{content:none}
 .fam b{display:block;font-weight:700;line-height:1.25}
 .fam small{display:block;color:var(--muted);font-size:13px}
+.res-opt{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.res-opt summary{font-weight:700;cursor:pointer;padding:6px 0}
 .rcap{font-weight:700;margin:14px 0 6px}
 .rwrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .rtab th{position:sticky;top:0;z-index:2}
@@ -889,6 +942,63 @@ button.mi-tr{cursor:pointer}
 .tips li + li{margin-top:4px}
 .alert{border-left:4px solid var(--bad)}
 </style>
+<div class="pop" id="info-pop" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
+  <div class="pop-in">
+    <div class="pop-h">
+      <h2 id="info-title"></h2>
+      <button class="pop-x" id="info-close" type="button" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pop-b" id="info-body">
+      <div data-infok="alerte" data-title="Quand consulter sans attendre">
+        <div class="card alert">
+          <h3>Appeler le 144 ou aller aux urgences</h3>
+          <ul class="tips">
+            <li>Impossibilité d'uriner, avec une douleur dans le bas du ventre.</li>
+            <li>Fièvre ou frissons, avec des douleurs en urinant, dans le dos ou sur le côté.</li>
+            <li>Douleur soudaine et intense d'un testicule.</li>
+            <li>Perte de sensibilité entre les jambes ou faiblesse des jambes, avec des difficultés à uriner ou à aller à selle.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Consulter son médecin dans les jours qui viennent</h3>
+          <ul class="tips">
+            <li>Sang dans les urines ou dans les selles, même une seule fois.</li>
+            <li>Brûlures en urinant qui durent plus de deux jours.</li>
+            <li>Gêne ou douleur qui s'aggrave, ou qui réveille la nuit.</li>
+            <li>Fuites nouvelles, ou envies d'uriner beaucoup plus fréquentes qu'avant.</li>
+            <li>Perte de poids inexpliquée ou grande fatigue.</li>
+          </ul>
+        </div>
+        <p class="note">Ozen est un carnet. Il ne remplace pas un avis médical et ne détecte aucune urgence. Cette liste est indicative et n'a pas été validée par un médecin. En cas de doute, appeler son médecin ou, en Suisse, le 144.</p>
+      </div>
+      <div data-infok="conf" data-title="Où vont les données">
+        <div class="card">
+          <h3>Ce qui est enregistré</h3>
+          <ul class="tips">
+            <li data-env="web">Les saisies restent sur cet appareil, dans le stockage du navigateur. Ozen n'a ni compte ni serveur.</li>
+            <li data-env="claude">Les saisies sont enregistrées sur cet appareil et dans l'espace privé du compte Claude, pour les retrouver sur un autre appareil.</li>
+            <li>Aucune mesure d'audience, aucune publicité.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ce qui peut sortir de l'appareil</h3>
+          <ul class="tips">
+            <li>Rien ne part sans une action volontaire : export PDF, envoi par e-mail, sauvegarde.</li>
+            <li>Un e-mail ordinaire n'est pas chiffré. Montrer l'écran ou imprimer le PDF reste le plus sûr.</li>
+            <li data-env="web">L'appli est hébergée par GitHub, qui enregistre l'adresse IP des visiteurs, comme tout hébergeur. Aucune saisie ne lui est transmise.</li>
+          </ul>
+        </div>
+        <div class="card" data-env="web">
+          <h3>Ce qui peut effacer le carnet</h3>
+          <ul class="tips">
+            <li>Effacer les données du navigateur, désinstaller l'appli ou perdre le téléphone.</li>
+            <li>La sauvegarde des réglages est la seule copie de secours.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="pop" id="reperes-pop" role="dialog" aria-modal="true" aria-labelledby="rep-title" hidden>
   <div class="pop-in">
     <div class="pop-h">
@@ -1135,9 +1245,9 @@ button.mi-tr{cursor:pointer}
   var DSHOW = { eau: true, gaz: true, tisane: false, lait: false, vegetal: false, eauaro: false, sirop: true, siropsucre: false, cocasc: true, sodazero: false, jus: false, smoothie: false, isoton: false, soda: false, agrumes: false, bierena: false, espresso: true, energie: true, cafetasse: true, alcool: true, biere: false, vin: false, fort: false };
   var HABITS = ['fibres', 'wc', 'pipi', 'marche', 'pauses', 'souffle', 'etire'];
   var TRANSIT = ['facile', 'difficile', 'aucune'];
-  var VIEWS = ['accueil', 'suivi', 'mictions', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
+  var VIEWS = ['accueil', 'suivi', 'mictions', 'progres', 'medecins', 'resume', 'reglages'];
   var MODS = ['routine', 'hydratation', 'conseil', 'boissons', 'habitudes', 'bilan', 'urinaire', 'mictions', 'exercices', 'progres', 'medecins', 'reperes'];
-  var ALIAS = { jour: 'suivi', tendances: 'progres' };
+  var ALIAS = { jour: 'suivi', tendances: 'progres', exercices: 'accueil' };
   var EX = {
     souffle: { title: "Respiration ventrale", dur: "5 minutes", pts: 3, secs: 300, kind: "breath", hint: ["Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.", "Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes."], habit: "souffle" },
     souffle2: { title: "Respiration courte", dur: "2 minutes", pts: 1, secs: 120, kind: "breath", hint: ["Par le nez, en gonflant le ventre. Inspire 4 secondes, expire 6 secondes.", "Par le nez, en gonflant le ventre. Inspirez 4 secondes, expirez 6 secondes."] },
@@ -1182,6 +1292,9 @@ button.mi-tr{cursor:pointer}
     med: { one: 'un traitement', list: 'meds', fields: [['nom', 'Nom', 'text', 80, true], ['poso', 'Posologie indiquée', 'text', 160], ['debut', 'Depuis le', 'date', 10], ['doc', 'Prescrit par', 'doc'], ['rem', 'Remarque', 'text', 200]] }
   };
   var SVG = 'http://www.w3.org/2000/svg';
+  var QV0 = [100, 150, 200, 250, 300, 400, 500], HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  /* date de cette version, écrite à chaque publication */
+  var BUILD = '2026-12-11 18:07';
   /* Indicatifs proposés : la Suisse et ses pays limitrophes. '' = autre pays, numéro gardé tel que saisi */
   var TELP = [['+41', 'Suisse', '22 361 01 01'], ['+33', 'France', '6 12 34 56 78'], ['+49', 'Allemagne', '30 1234567'], ['+39', 'Italie', '06 1234567'], ['+43', 'Autriche', '1 2345678'], ['+423', 'Liechtenstein', '234 56 78'], ['', 'Autre', '+44 20 1234 5678']];
   /* Sépare un numéro enregistré en [indicatif, reste]. Sans indicatif reconnu : Suisse si le numéro est local, « Autre » sinon */
@@ -1310,7 +1423,14 @@ button.mi-tr{cursor:pointer}
   function pl(n) { return n + (n > 1 ? ' points' : ' point'); }
 
   /* ── Réglages : prénom, tutoiement, modules ── */
-  function defaults() { var m = {}; MODS.forEach(function (k) { m[k] = true; }); return { name: '', tu: true, mods: m, drinks: clone(DSHOW), routine: clone(RDEF), goal: 10, micv: 'a', rel: '', sound: true, custom: [], remind: { on: false, time: '20:30' }, done: false, t: 0 }; }
+  /* Volumes rapides : de 1 à 8 nombres entre 10 et 1500, triés et sans doublon */
+  function cleanQv(a) {
+    var out = [];
+    (Array.isArray(a) ? a : []).forEach(function (n) { n = Math.round(+n); if (n >= 10 && n <= 1500 && out.indexOf(n) < 0) out.push(n); });
+    out.sort(function (p, q) { return p - q; });
+    return out.length ? out.slice(0, 8) : QV0.slice();
+  }
+  function defaults() { var m = {}; MODS.forEach(function (k) { m[k] = true; }); return { name: '', tu: true, mods: m, drinks: clone(DSHOW), routine: clone(RDEF), goal: 10, micv: 'a', rel: '', nuit: { cou: '23:00', lev: '06:00' }, bk: 0, bkz: 0, dml: {}, qv: QV0.slice(), res: { off: {}, cal: 0 }, sound: true, custom: [], remind: { on: false, time: '20:30' }, done: false, t: 0 }; }
   function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
   /* Activité personnelle : un nom, 1 à 5 points, un minuteur de 0 à 60 minutes */
   function cleanAct(a) {
@@ -1371,6 +1491,15 @@ button.mi-tr{cursor:pointer}
     if (typeof v.goal === 'number' && v.goal >= 5 && v.goal <= 20) s.goal = Math.round(v.goal);
     if (v.micv === 'b') s.micv = 'b';
     if (typeof v.rel === 'string' && isDate(v.rel)) s.rel = v.rel;
+    if (v.nuit && typeof v.nuit === 'object') { if (HM.test(v.nuit.cou)) s.nuit.cou = v.nuit.cou; if (HM.test(v.nuit.lev)) s.nuit.lev = v.nuit.lev; }
+    if (typeof v.bk === 'number' && v.bk > 0) s.bk = v.bk;
+    if (typeof v.bkz === 'number' && v.bkz > 0) s.bkz = v.bkz;
+    if (v.dml && typeof v.dml === 'object') Object.keys(v.dml).forEach(function (k) { var n = Math.round(+v.dml[k]); if (DRINKS[k] && !DRINKS[k].free && n >= 10 && n <= 3000) s.dml[k] = n; });
+    s.qv = cleanQv(v.qv);
+    if (v.res && typeof v.res === 'object') {
+      if (v.res.off && typeof v.res.off === 'object') Object.keys(v.res.off).forEach(function (k) { if (/^[a-z]{2,12}$/.test(k) && v.res.off[k] === true) s.res.off[k] = true; });
+      if (v.res.cal === 3 || v.res.cal === 7) s.res.cal = v.res.cal;
+    }
     if (v.sound === false) s.sound = false;
     if (v.remind && typeof v.remind === 'object') {
       s.remind.on = v.remind.on === true;
@@ -1401,6 +1530,21 @@ button.mi-tr{cursor:pointer}
     each('.tabs a', function (a) { a.hidden = !modOn(a.dataset.tab); });
     MODS.forEach(function (k) { $('m-' + k).checked = S.mods[k] !== false; });
     Object.keys(DSHOW).forEach(function (k) { $('d-' + k).checked = !!S.drinks[k]; });
+    if (document.activeElement !== $('set-cou')) $('set-cou').value = S.nuit.cou;
+    if (document.activeElement !== $('set-lev')) $('set-lev').value = S.nuit.lev;
+    if (document.activeElement !== $('set-qv')) $('set-qv').value = S.qv.join(', ');
+    /* volumes de boisson retenus : rappelés dans les réglages et sous le nom de la boisson dans le suivi */
+    var kept = Object.keys(S.dml);
+    $('dml-info').hidden = $('dml-reset').hidden = !kept.length;
+    $('dml-info').textContent = 'Volumes de boisson retenus : ' + kept.map(function (k) { return dname(k) + ' ' + S.dml[k] + ' ml'; }).join(', ') + '.';
+    each('.drink[data-drink]', function (r) {
+      var sm = r.querySelector('small'), k = r.dataset.drink;
+      if (!sm) return;
+      if (r.dataset.sz === undefined) r.dataset.sz = sm.textContent;
+      sm.textContent = S.dml[k] ? S.dml[k] + ' ml' : r.dataset.sz;
+    });
+    $('app-ver').textContent = 'Version du ' + BUILD.slice(8, 10) + '.' + BUILD.slice(5, 7) + '.' + BUILD.slice(0, 4) + ' à ' + BUILD.slice(11) + '.';
+    $('app-update').hidden = !!window.claude;
     each('.drink', function (n) { n.hidden = !S.drinks[n.dataset.drink]; });
     each('.dgroup', function (n) { n.hidden = !n.querySelector('.drink:not([hidden])'); });
     var total = 0;
@@ -1426,7 +1570,7 @@ button.mi-tr{cursor:pointer}
   /* ── Configuration de départ : les cartes des réglages sont prêtées à l'écran de bienvenue, puis rendues ── */
   var wStep = 1, W_STEPS = 5, W_SLOTS = { 2: ['routine-set'], 3: ['drinks-set'], 4: ['mods', 'remind-set'] };
   function restoreCards() {
-    var view = $('view-reglages'), ids = ['routine-set', 'mods', 'drinks-set', 'remind-set', 'backup-set', 'demo-set'];
+    var view = $('view-reglages'), ids = ['routine-set', 'mods', 'drinks-set', 'mic-set', 'remind-set', 'backup-set', 'about-set', 'demo-set'];
     if (!ids.some(function (id) { return $(id).parentNode !== view; })) return;
     ids.forEach(function (id) { view.appendChild($(id)); });
   }
@@ -1700,7 +1844,11 @@ button.mi-tr{cursor:pointer}
   function closeEditor() { $('editor').hidden = true; ed = null; }
 
   /* ── Calendrier mictionnel : une liste de mictions par jour, notées en un toucher ── */
-  function micNight(x, h) { return h < (x.lev || '06:00') || h >= (x.cou || '23:00'); }
+  /* nocturne : entre le coucher et le lever des réglages (ou ceux du jour, s'ils ont été notés) */
+  function micNight(x, h) {
+    var lev = x.lev || S.nuit.lev, cou = x.cou || S.nuit.cou;
+    return cou > lev ? (h >= cou || h < lev) : (h >= cou && h < lev);
+  }
   function micStats(x) {
     var s = { n: 0, night: 0, urg: 0, leak: 0, vol: 0, nv: 0, vmin: null, vmax: null };
     (x.mic || []).forEach(function (m) {
@@ -1731,7 +1879,7 @@ button.mi-tr{cursor:pointer}
   /* Volume par défaut d'une boisson, en ml : propositions de l'appli, modifiables à chaque saisie */
   var DML = { eau: 250, gaz: 250, tisane: 200, lait: 200, vegetal: 200, eauaro: 250, sirop: 250, siropsucre: 250, cocasc: 330, sodazero: 330, jus: 200, smoothie: 250, isoton: 500, soda: 330, agrumes: 200, bierena: 330, espresso: 40, energie: 250, cafetasse: 150, autre: 250, alcool: 150, biere: 330, vin: 100, fort: 50, the: 200, coca: 330, pepsi: 330, mate: 330, cafe: 100, redbull: 250, monster: 500 };
   var DOLD = { the: 'Thé', coca: 'Coca', pepsi: 'Pepsi', mate: 'Maté', cafe: 'Café', redbull: 'Boisson énergisante', monster: 'Boisson énergisante' };
-  function dml(k) { return DML[k] || 250; }
+  function dml(k) { return (S.dml && S.dml[k]) || DML[k] || 250; }
   function bname(b) { return b.k === 'autre' ? (b.n || 'Autre boisson') : dname(b.k); }
   function dname(k) { var n = document.querySelector('.drink[data-drink="' + k + '"] b'); return n ? n.textContent : (k === 'autre' ? 'Autre boisson' : DOLD[k] || 'Boisson'); }
   function fmtDay(d) { var p = parse(d); return ['di', 'lu', 'ma', 'me', 'je', 've', 'sa'][p.getDay()] + ' ' + pad(p.getDate()) + '.' + pad(p.getMonth() + 1) + '.'; }
@@ -1799,6 +1947,26 @@ button.mi-tr{cursor:pointer}
     $('mi-tbu').textContent = fmtMl(bs.total) + ' ml';
     $('mi-tur').textContent = st.nv ? fmtMl(st.vol) + ' ml' + (st.nv < st.n ? ' *' : '') : '–';
     $('mi-quick').hidden = !q;
+    $('mi-night').textContent = 'Nuit comptée de ' + S.nuit.cou + ' à ' + S.nuit.lev + L('. Tu peux changer ces heures dans les réglages.', '. Vous pouvez changer ces heures dans les réglages.');
+    /* volumes rapides des réglages, puis fuite, autre volume, annuler */
+    var qb = $('mi-qv'), fb = $('mi-fav');
+    qb.textContent = '';
+    if (q) {
+      S.qv.forEach(function (n) { var c = mk('button', '', String(n)); c.type = 'button'; c.dataset.qv = n; qb.appendChild(c); });
+      [['x', 'Autre'], ['f', 'Fuite'], ['c', 'Annuler']].forEach(function (o) {
+        var c = mk('button', '', o[1]); c.type = 'button'; c.dataset.qv = o[0];
+        if (o[0] === 'f') c.setAttribute('aria-pressed', String(!!micQuick.f));
+        qb.appendChild(c);
+      });
+    }
+    /* boissons affichées dans le suivi, à noter en un toucher avec leur volume habituel */
+    fb.textContent = '';
+    Object.keys(DSHOW).forEach(function (k) {
+      var c;
+      if (!S.drinks[k]) return;
+      c = mk('button', '', dname(k)); c.type = 'button'; c.dataset.fav = k; c.appendChild(mk('small', '', dml(k) + ' ml'));
+      fb.appendChild(c);
+    });
     if (q && document.activeElement !== $('mi-qh')) $('mi-qh').value = micQuick.h;
     $('mi-hint').hidden = $('mi-tab').hidden;
     $('mi-sum').hidden = false;
@@ -1811,8 +1979,8 @@ button.mi-tr{cursor:pointer}
     $('mi-link').textContent = L('Ces deux lignes suivent le calendrier mictionnel du jour. Tu peux les corriger ici.', 'Ces deux lignes suivent le calendrier mictionnel du jour. Vous pouvez les corriger ici.');
   }
   /* Saisie d'une boisson horodatée : elle s'ajoute aussi au compteur de son type dans le Suivi */
-  function openBu(idx) {
-    var x = days[cur] || blank(cur), b = idx >= 0 ? x.bu[idx] : null, box = $('e-fields'), h, sel, v, k, o, nm, nl, auto = !b;
+  function openBu(idx, pre) {
+    var x = days[cur] || blank(cur), b = idx >= 0 ? x.bu[idx] : null, box = $('e-fields'), h, sel, v, k, o, nm, nl, kp, kc, auto = !b;
     if (idx >= 0 && !b) return;
     ed = { kind: 'bu', id: b ? 'b' + idx : null, idx: idx, day: cur, armed: false };
     $('e-title').textContent = (b ? 'Modifier ' : 'Ajouter ') + 'une boisson';
@@ -1823,16 +1991,19 @@ button.mi-tr{cursor:pointer}
     sel = document.createElement('select');
     for (k in DRINKS) if (!DRINKS[k].free && ((S.drinks[k] && !DRINKS[k].old) || (b && b.k === k))) { o = mk('option', '', dname(k)); o.value = k; sel.appendChild(o); }
     o = mk('option', '', 'Autre boisson (saisie libre)'); o.value = 'autre'; sel.appendChild(o);
-    field('e-k', 'Boisson', sel).value = b ? b.k : 'eau';
+    field('e-k', 'Boisson', sel).value = b ? b.k : (pre && DRINKS[pre] ? pre : 'eau');
     nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 40; nm.autocomplete = 'off'; nm.placeholder = 'Par exemple : kombucha, bouillon, chocolat chaud';
     field('e-n', 'Nom de la boisson', nm).value = b && b.n ? b.n : '';
     nl = box.querySelector('label[for="e-n"]');
-    function free() { nm.hidden = nl.hidden = sel.value !== 'autre'; }
-    free();
+    function free() { nm.hidden = nl.hidden = sel.value !== 'autre'; if ($('e-keep-row')) $('e-keep-row').hidden = sel.value === 'autre'; }
     v = document.createElement('input'); v.type = 'number'; v.min = 10; v.max = 3000; v.step = 1; v.inputMode = 'numeric';
-    field('e-v', 'Volume en ml', v).value = b ? b.v : dml('eau');
+    field('e-v', 'Volume en ml', v).value = b ? b.v : dml(sel.value);
     v.addEventListener('input', function () { auto = false; });
+    kp = mk('label', 'sw'); kp.id = 'e-keep-row';
+    kp.appendChild(mk('span', '', 'Retenir ce volume pour cette boisson'));
+    kc = document.createElement('input'); kc.type = 'checkbox'; kc.id = 'e-keep'; kp.appendChild(kc); box.appendChild(kp);
     sel.addEventListener('change', function () { if (auto) v.value = dml(sel.value); free(); if (sel.value === 'autre') nm.focus(); });
+    free();
     $('e-del').hidden = !b; $('e-del').textContent = 'Supprimer';
     $('e-err').hidden = true;
     $('editor').hidden = false; $('editor').scrollTop = 0;
@@ -1844,6 +2015,7 @@ button.mi-tr{cursor:pointer}
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { err('Champ à remplir : Heure.'); return; }
     if (!DRINKS[k]) { err('Champ à remplir : Boisson.'); return; }
     if (k === 'autre' && !nm) { err('Champ à remplir : Nom de la boisson.'); return; }
+    if (k !== 'autre' && $('e-keep') && $('e-keep').checked) setSettings(function (st) { if (v === (DML[k] || 250)) delete st.dml[k]; else st.dml[k] = v; });
     if (!(v >= 10 && v <= 3000)) { err('Volume : un nombre entre 10 et 3000 ml.'); return; }
     edit(function (x) {
       var old = idx >= 0 ? x.bu[idx] : null;
@@ -1895,7 +2067,7 @@ button.mi-tr{cursor:pointer}
     v = document.createElement('input'); v.type = 'number'; v.min = 1; v.max = 1500; v.step = 1; v.inputMode = 'numeric'; v.placeholder = 'Mesuré au verre doseur';
     field('e-v', 'Volume en ml', v).value = m && m.v !== null ? m.v : '';
     yn('e-u', 'Envie pressante', m ? m.u : !!preset.u);
-    yn('e-f', 'Fuite', m ? m.f : false);
+    yn('e-f', 'Fuite', m ? m.f : !!preset.f);
     $('e-del').hidden = !m; $('e-del').textContent = 'Supprimer';
     $('e-err').hidden = true;
     $('editor').hidden = false; $('editor').scrollTop = 0;
@@ -1914,14 +2086,21 @@ button.mi-tr{cursor:pointer}
   }
   /* Résumé du calendrier : moyennes, puis un seul tableau pour toute la période, heure par heure, avec une ligne de total par jour */
   function micSection(N, t) {
-    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], tot = [], band = [], i, d, x, st, bs, part = false, loose = false, lab;
+    var l = [], ns = [], ni = [], bu = [], ur = [], rows = [], tot = [], band = [], i, d, x, st, bs, part = false, loose = false, lab, mv = [], nightV = 0, totV = 0, keep = null, ds = [];
+    /* le tableau peut se limiter aux derniers jours notés ; les moyennes portent toujours sur toute la période */
+    if (S.res.cal) {
+      for (i = N - 1; i >= 0; i--) { d = shift(t, -i); x = days[d]; if (x && ((x.mic && x.mic.length) || (x.bu && x.bu.length))) ds.push(d); }
+      keep = {}; ds.slice(-S.res.cal).forEach(function (k) { keep[k] = true; });
+    }
     for (i = N - 1; i >= 0; i--) {
       d = shift(t, -i); x = days[d];
       if (!x || !((x.mic && x.mic.length) || (x.bu && x.bu.length))) continue;
       st = micStats(x); bs = buStats(x);
       if (st.n) { ns.push(st.n); ni.push(st.night); }
       if (bs.total) bu.push(bs.total);
-      if (st.nv && st.nv === st.n) ur.push(st.vol);
+      if (st.nv && st.nv === st.n) { ur.push(st.vol); totV += st.vol; x.mic.forEach(function (m) { if (micNight(x, m.h)) nightV += m.v; }); }
+      x.mic.forEach(function (m) { if (m.v !== null) mv.push(m.v); });
+      if (keep && !keep[d]) continue;
       if (st.nv < st.n) part = true;
       if (bs.loose.length) loose = true;
       /* chaque jour s'ouvre sur un bandeau à son nom et se ferme sur son total */
@@ -1942,7 +2121,9 @@ button.mi-tr{cursor:pointer}
     if (ns.length) l.push('Mictions notées ' + nj(ns.length) + ' : ' + fr(avg(ns)) + ' par jour en moyenne, dont ' + fr(avg(ni)) + ' la nuit');
     if (bu.length) l.push('Boissons : ' + fmtMl(avg(bu)) + ' ml par jour en moyenne (' + nj(bu.length) + ')');
     if (ur.length) l.push('Urine : ' + fmtMl(avg(ur)) + ' ml par jour en moyenne (' + nj(ur.length) + ')');
-    return { t: 'Calendrier mictionnel', l: l, tables: [{ cap: 'Boissons et mictions, heure par heure', head: ['Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'r', 'r', 'l'], w: [0.12, 0.27, 0.12, 0.13, 0.36], rows: rows, tot: tot, band: band, wrap: [1, 4],
+    if (mv.length) l.push('Volume par miction : ' + fmtMl(avg(mv)) + ' ml en moyenne, ' + fmtMl(Math.max.apply(null, mv)) + ' ml au maximum (' + mv.length + (mv.length > 1 ? ' mictions mesurées)' : ' miction mesurée)'));
+    if (totV) l.push('Urine de nuit : ' + Math.round(nightV / totV * 100) + ' % du volume total, de ' + S.nuit.cou + ' à ' + S.nuit.lev);
+    return { k: 'mic', t: 'Calendrier mictionnel', l: l, tables: [{ cap: 'Boissons et mictions, heure par heure' + (keep ? ' (' + nj(Math.min(S.res.cal, ds.length)) + ')' : ''), head: ['Heure', 'Boisson', 'Bu (ml)', 'Uriné (ml)', 'Remarques'], al: ['l', 'l', 'r', 'r', 'l'], w: [0.12, 0.27, 0.12, 0.13, 0.36], rows: rows, tot: tot, band: band, wrap: [1, 4],
       foot: [part ? '* Volume noté pour une partie des mictions seulement.' : '', loose ? 'Sans heure : boisson cochée dans le suivi, comptée au volume par défaut de l\'appli.' : ''].filter(function (p) { return !!p; }).join(' ') }] };
   }
   function saveEditor() {
@@ -2049,7 +2230,12 @@ button.mi-tr{cursor:pointer}
   }
   function resDates(R) { return R.N > 1 ? 'Du ' + fmtDate(R.from) + ' au ' + fmtDate(R.to) : 'Le ' + fmtDate(R.to); }
   function resSpan(R) { return R.N > 1 ? 'des ' + R.N + ' derniers jours' : 'du jour'; }
-  function resumeSections() {
+  /* rubriques affichées : toutes, sauf celles décochées dans « Contenu du résumé » (la période reste toujours) */
+  function resumeSections(all) {
+    var o = resumeAll();
+    return all ? o : o.filter(function (s) { return s.k === 'per' || !S.res.off[s.k]; });
+  }
+  function resumeAll() {
     var P = resRange(), N = P.N, t = P.to, from = P.from, out = [], i, d, x, m, a, nu = [], ur = [], se = [], seHi = 0, ns = 0;
     function mine(it) { return !resDoc || it.doc === resDoc; }
     var n = 0, g = [], g1 = [], g2 = [], hi = 0, full = 0, so = 0, et = 0, hab = [], eau = [], pt = [], alcJ = 0, alcV = 0, fa = { velo: 0, assis: 0, stress: 0 }, notes = [], l;
@@ -2074,44 +2260,44 @@ button.mi-tr{cursor:pointer}
     l = [resDates(P) + ' (' + (N % 7 ? nj(N) : N / 7 + (N > 7 ? ' semaines' : ' semaine')) + ')', nj(n) + ' avec saisie sur ' + N];
     if (P.cut) l.push('Suivi commencé le ' + fmtDate(P.first));
     if (resDoc && docName(resDoc)) l.push('Résumé préparé pour ' + docName(resDoc));
-    out.push({ t: 'Période', l: l });
+    out.push({ k: 'per', t: 'Période', l: l });
     l = [];
     if (g.length) {
       l.push('Gêne notée ' + nj(g.length) + ', moyenne ' + fr(avg(g)) + ' sur 5 (de ' + Math.min.apply(null, g) + ' à ' + Math.max.apply(null, g) + ')');
       l.push('Gêne à 3 ou plus : ' + nj(hi));
       if (g1.length >= 3 && g2.length >= 3) l.push('Moyenne de la première moitié de la période : ' + fr(avg(g1)) + ' ; de la seconde : ' + fr(avg(g2)));
     } else l.push('Aucune gêne notée sur la période');
-    out.push({ t: 'Ressenti', l: l });
+    out.push({ k: 'res', t: 'Ressenti', l: l });
     if (se.length || ns) {
       l = [];
       if (se.length) { l.push('Difficulté des selles : ' + fr(avg(se)) + ' sur 5 en moyenne (' + nj(se.length) + ' notés)'); l.push('Selles difficiles (3 ou plus) : ' + nj(seHi)); }
       if (ns) l.push('Jours sans selle : ' + nj(ns));
-      out.push({ t: 'Transit', l: l });
+      out.push({ k: 'tra', t: 'Transit', l: l });
     }
     if (S.mods.urinaire !== false && (nu.length || ur.length)) {
       l = [];
       if (nu.length) l.push('Levers nocturnes : ' + fr(avg(nu)) + ' par nuit en moyenne (' + nj(nu.length).replace('jour', 'nuit') + ' notées, 5 = 5 ou plus)');
       if (ur.length) l.push('Envies pressantes : ' + fr(avg(ur)) + ' sur 5 en moyenne (' + nj(ur.length) + ' notés)');
-      out.push({ t: 'Symptômes urinaires', l: l });
+      out.push({ k: 'uri', t: 'Symptômes urinaires', l: l });
     }
     if (modOn('mictions')) { l = micSection(N, t); if (l) out.push(l); }
     if (n) {
-      out.push({ t: 'Routines et habitudes', l: ['Objectif de ' + S.goal + ' points atteint : ' + nj(full), 'Points de routine : ' + fr(avg(pt)) + ' par jour en moyenne', 'Respiration ventrale : ' + nj(so) + ' ; étirements : ' + nj(et), 'Habitudes cochées : ' + fr(avg(hab)) + ' sur 7 en moyenne'] });
+      out.push({ k: 'rou', t: 'Routines et habitudes', l: ['Objectif de ' + S.goal + ' points atteint : ' + nj(full), 'Points de routine : ' + fr(avg(pt)) + ' par jour en moyenne', 'Respiration ventrale : ' + nj(so) + ' ; étirements : ' + nj(et), 'Habitudes cochées : ' + fr(avg(hab)) + ' sur 7 en moyenne'] });
       l = ['Eau : ' + fr(avg(eau)) + ' verres de 25 cl par jour en moyenne'];
       if (alcJ) l.push('Alcool : ' + nj(alcJ) + ', ' + alcV + (alcV > 1 ? ' verres' : ' verre') + ' au total');
-      out.push({ t: 'Boissons', l: l });
+      out.push({ k: 'boi', t: 'Boissons', l: l });
     }
-    if (fa.velo + fa.assis + fa.stress) out.push({ t: 'Facteurs notés', l: ['Vélo : ' + nj(fa.velo), 'Longtemps assis : ' + nj(fa.assis), 'Stress : ' + nj(fa.stress)] });
+    if (fa.velo + fa.assis + fa.stress) out.push({ k: 'fac', t: 'Facteurs notés', l: ['Vélo : ' + nj(fa.velo), 'Longtemps assis : ' + nj(fa.assis), 'Stress : ' + nj(fa.stress)] });
     l = comparisons();
-    if (l.length) out.push({ t: 'Comparaisons (toutes les données)', l: l });
-    if (C.meds.filter(mine).length) out.push({ t: 'Traitements notés', l: C.meds.filter(mine).map(function (it) { return it.nom + (it.poso ? ', ' + it.poso : '') + (it.debut ? ', depuis le ' + fmtDate(it.debut) : ''); }) });
+    if (l.length) out.push({ k: 'cmp', t: 'Comparaisons (toutes les données)', l: l });
+    if (C.meds.filter(mine).length) out.push({ k: 'med', t: 'Traitements notés', l: C.meds.filter(mine).map(function (it) { return it.nom + (it.poso ? ', ' + it.poso : '') + (it.debut ? ', depuis le ' + fmtDate(it.debut) : ''); }) });
     l = C.rdv.filter(function (it) { return it.date >= t && mine(it); }).sort(function (a, b) { return a.date + (a.heure || '') < b.date + (b.heure || '') ? -1 : 1; }).map(function (it) {
       return fmtDate(it.date) + (it.heure ? ' à ' + it.heure : '') + (docName(it.doc) ? ', ' + docName(it.doc) : '') + (it.motif ? ' : ' + it.motif : '');
     });
-    if (l.length) out.push({ t: 'Rendez-vous à venir', l: l });
+    if (l.length) out.push({ k: 'rdv', t: 'Rendez-vous à venir', l: l });
     l = C.qs.filter(function (it) { return !it.done && mine(it); }).map(function (it) { return it.texte + (docName(it.doc) ? ' (pour ' + docName(it.doc) + ')' : ''); });
-    if (l.length) out.push({ t: 'Questions à poser', l: l });
-    if (notes.length) out.push({ t: 'Notes du jour', l: notes.slice(-8) });
+    if (l.length) out.push({ k: 'que', t: 'Questions à poser', l: l });
+    if (notes.length) out.push({ k: 'not', t: 'Notes du jour', l: notes.slice(-8) });
     return out;
   }
   /* Les séries du résumé : gêne, difficulté des selles, envies pressantes, toutes de 0 à 5 */
@@ -2157,8 +2343,17 @@ button.mi-tr{cursor:pointer}
     var box = $('res-chart'); box.textContent = ''; box.appendChild(svg);
   }
   function renderResume() {
-    var box = $('res-body'), sel = $('res-doc'), o;
+    var box = $('res-body'), sel = $('res-doc'), o, secs = $('res-secs');
     if (resDoc && !docName(resDoc)) resDoc = '';
+    secs.textContent = '';
+    resumeSections(true).forEach(function (sc) {
+      var lab, sp, cb;
+      if (sc.k === 'per') return;
+      lab = mk('label', 'sw'); sp = document.createElement('span'); sp.appendChild(mk('b', '', sc.t)); lab.appendChild(sp);
+      cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'rs-' + sc.k; cb.dataset.rsec = sc.k; cb.checked = !S.res.off[sc.k];
+      lab.appendChild(cb); secs.appendChild(lab);
+    });
+    $('res-cal').value = String(S.res.cal || 0);
     var P = resRange(), rn = $('res-range');
     each('#res-weeks button', function (b) { b.hidden = +b.dataset.w > P.max; b.setAttribute('aria-pressed', String(+b.dataset.w === P.w)); });
     $('res-weeks').hidden = $('res-w-label').hidden = P.max < 2;
@@ -2725,6 +2920,10 @@ button.mi-tr{cursor:pointer}
   /* ── Rappel du bilan : visible sur l'accueil dès l'heure choisie, tant que la gêne du jour n'est pas notée ── */
   function remindCheck() {
     var now = new Date(), t = today(), x = days[t];
+    /* rappel de sauvegarde : appli web seulement, une fois par mois, dès qu'il y a quelques jours de saisie */
+    var bkAge = S.bk ? Math.floor((Date.now() - S.bk) / 864e5) : -1;
+    $('home-backup').hidden = !(!window.claude && Object.keys(days).length >= 5 && Date.now() > S.bkz && (bkAge < 0 || bkAge >= 30));
+    $('hb-title').textContent = bkAge < 0 ? "Aucune sauvegarde pour l'instant" : 'Dernière sauvegarde il y a ' + nj(bkAge);
     $('home-remind').hidden = !(S.remind.on && modOn('bilan') && pad(now.getHours()) + ':' + pad(now.getMinutes()) >= S.remind.time && !(x && x.gene !== null));
   }
   /* Un événement quotidien avec alarme, à ajouter au calendrier du téléphone */
@@ -2864,6 +3063,7 @@ button.mi-tr{cursor:pointer}
 
     if (demo) rows.forEach(function (r, j) { r.gene = DEMO_G[j]; r.hab = DEMO_H[j]; r.rout = !!DEMO_R[j]; });
     drawChart(rows, demo);
+    drawMl(t);
 
     renderCal();
     var lines = comparisons();
@@ -2890,6 +3090,44 @@ button.mi-tr{cursor:pointer}
       b.setAttribute('aria-label', lab);
       box.appendChild(b);
     }
+  }
+  /* ml bus et ml urinés, jour par jour sur 14 jours. Un jour sans mesure coupe la courbe. */
+  function drawMl(t) {
+    var W = 320, H = 150, X0 = 34, R = 8, T = 12, B = 122, cw = (W - X0 - R) / 13, i, d, x, st, bs, bu = [], ur = [], max = 0, top, any = false;
+    for (i = 13; i >= 0; i--) {
+      d = shift(t, -i); x = days[d];
+      st = x ? micStats(x) : null; bs = x ? buStats(x) : null;
+      bu.push(bs && bs.total ? bs.total : null);
+      ur.push(st && st.nv ? st.vol : null);
+      max = Math.max(max, bu[bu.length - 1] || 0, ur[ur.length - 1] || 0);
+      if (bu[bu.length - 1] !== null || ur[ur.length - 1] !== null) any = true;
+    }
+    top = Math.max(500, Math.ceil(max / 500) * 500);
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+    svg.setAttribute('aria-label', 'Millilitres bus et urinés, jour par jour sur 14 jours');
+    [0, 0.5, 1].forEach(function (f) {
+      var y = B - (B - T) * f;
+      svg.appendChild(el('line', { x1: X0, y1: y, x2: W - R, y2: y }, 'grid'));
+      svg.appendChild(txt(X0 - 5, y + 3.5, fmtMl(top * f), 'end'));
+    });
+    function serie(a, cls) {
+      var dStr = '', pen = false;
+      a.forEach(function (v, k) {
+        var px = X0 + cw * k, py;
+        if (v === null) { pen = false; return; }
+        py = B - (B - T) * v / top;
+        dStr += (pen ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+        pen = true;
+        svg.appendChild(el('circle', { cx: px, cy: py, r: 2.4 }, cls + 'd'));
+      });
+      if (dStr) svg.appendChild(el('path', { d: dStr }, cls));
+    }
+    serie(bu, 'ml-b'); serie(ur, 'ml-u');
+    for (i = 0; i < 14; i++) if ((13 - i) % 2 === 0) svg.appendChild(txt(X0 + cw * i, H - 8, String(+shift(t, -(13 - i)).slice(8)), 'mid' + (i === 13 ? ' now' : '')));
+    if (!any) svg.appendChild(txt(X0 + (W - X0 - R) / 2, (T + B) / 2, 'Aucune mesure sur 14 jours', 'mid'));
+    $('chart-ml').textContent = ''; $('chart-ml').appendChild(svg);
+    $('chart-ml-note').hidden = any;
+    $('chart-ml-note').textContent = L("Le graphique se remplit dès que tu notes des boissons ou des mictions.", "Le graphique se remplit dès que vous notez des boissons ou des mictions.");
   }
   function drawChart(rows, demo) {
     var W = 320, H = 196, X0 = 30, R = 6, cw = (W - X0 - R) / 14, gT = 22, gB = 86, cT = 118, cB = 170;
@@ -2938,6 +3176,24 @@ button.mi-tr{cursor:pointer}
     document.documentElement.classList.add('noscroll');
     $('rep-body').scrollTop = 0;
     $('rep-close').focus();
+  }
+  /* pages d'information : quand consulter, où vont les données */
+  var infoOpener = null;
+  function openInfo(kind, opener) {
+    var env = window.claude ? 'claude' : 'web';
+    infoOpener = opener || null;
+    each('#info-body [data-infok]', function (d) { d.hidden = d.dataset.infok !== kind; if (!d.hidden) $('info-title').textContent = d.dataset.title; });
+    each('#info-body [data-env]', function (d) { d.hidden = d.dataset.env !== env; });
+    $('info-pop').hidden = false;
+    document.documentElement.classList.add('noscroll');
+    $('info-body').scrollTop = 0;
+    $('info-close').focus();
+  }
+  function closeInfo() {
+    if ($('info-pop').hidden) return;
+    $('info-pop').hidden = true;
+    document.documentElement.classList.remove('noscroll');
+    if (infoOpener && infoOpener.focus) infoOpener.focus();
   }
   function closePop() {
     var p = $('reperes-pop');
@@ -3238,6 +3494,39 @@ button.mi-tr{cursor:pointer}
   });
   $('set-name').addEventListener('input', function () { clearTimeout(nameTimer); nameTimer = setTimeout(saveName, 700); });
   $('set-name').addEventListener('change', saveName);
+  function micSetMsg(t) { var m = $('mic-set-msg'); m.hidden = !t; m.textContent = t || ''; }
+  ['cou', 'lev'].forEach(function (k) {
+    $('set-' + k).addEventListener('change', function () {
+      var v = $('set-' + k).value, o = k === 'cou' ? S.nuit.lev : S.nuit.cou;
+      if (!HM.test(v) || v === o) { $('set-' + k).value = S.nuit[k]; micSetMsg('Le coucher et le lever doivent être deux heures différentes.'); return; }
+      setSettings(function (s) { s.nuit[k] = v; });
+      micSetMsg('Nuit comptée de ' + S.nuit.cou + ' à ' + S.nuit.lev + '.'); render();
+    });
+  });
+  $('set-qv').addEventListener('change', function () {
+    var a = cleanQv($('set-qv').value.split(/[^0-9]+/).filter(function (t) { return t !== ''; }));
+    setSettings(function (s) { s.qv = a; });
+    $('set-qv').value = S.qv.join(', ');
+    micSetMsg('Volumes proposés : ' + S.qv.join(', ') + ' ml.'); render();
+  });
+  $('dml-reset').addEventListener('click', function () { setSettings(function (s) { s.dml = {}; }); micSetMsg("Volumes de boisson d'origine rétablis."); render(); });
+  $('hb-go').addEventListener('click', function () { $('bk-export').click(); });
+  $('hb-later').addEventListener('click', function () { setSettings(function (s) { s.bkz = Date.now() + 7 * 864e5; }); render(); });
+  /* version et mise à jour : l'appli web compare sa version à celle du serveur, vide ses caches et se recharge */
+  function appMsg(t) { var m = $('app-msg'); m.hidden = !t; m.textContent = t || ''; }
+  $('app-update').addEventListener('click', function () {
+    appMsg('Recherche en cours…');
+    fetch('./index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      var m = /var BUILD = '([^']+)'/.exec(t);
+      if (!m) throw 0;
+      if (m[1] === BUILD) { appMsg(L("Ton appli est à jour.", "Votre appli est à jour.")); return null; }
+      appMsg('Nouvelle version trouvée, installation…');
+      return (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('ozen-') === 0; }).map(function (k) { return caches.delete(k); })); }) : Promise.resolve())
+        .then(function () { return navigator.serviceWorker ? navigator.serviceWorker.getRegistration() : null; })
+        .then(function (reg) { return reg ? reg.update() : null; })
+        .then(function () { location.reload(); });
+    }).catch(function () { appMsg('Vérification impossible : il faut du réseau.'); });
+  });
   $('mods').addEventListener('change', function (ev) {
     var k = ev.target.dataset && ev.target.dataset.modsw;
     if (!k) return;
@@ -3269,6 +3558,17 @@ button.mi-tr{cursor:pointer}
     if (!k || k === 'eau') return;
     var on = ev.target.checked;
     setSettings(function (s) { s.drinks[k] = on; });
+  });
+  $('res-secs').addEventListener('change', function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.rsec, on = ev.target.checked;
+    if (!k) return;
+    setSettings(function (s) { if (on) delete s.res.off[k]; else s.res.off[k] = true; });
+    renderResume();
+  });
+  $('res-cal').addEventListener('change', function () {
+    var n = +$('res-cal').value;
+    setSettings(function (s) { s.res.cal = n === 3 || n === 7 ? n : 0; });
+    renderResume();
   });
   $('e-form').addEventListener('submit', function (ev) { ev.preventDefault(); saveEditor(); });
   $('mi-a').addEventListener('click', function (ev) {
@@ -3302,12 +3602,27 @@ button.mi-tr{cursor:pointer}
     var b = ev.target.closest('button[data-qv]'), q = micQuick, v, h = $('mi-qh').value;
     if (!b || !q) return;
     if (b.dataset.qv === 'c') { micQuick = null; micMsg(''); render(); return; }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { micMsg(L("Indique l'heure de la miction avant de choisir le volume.", "Indiquez l'heure de la miction avant de choisir le volume.")); $('mi-qh').focus(); return; }
+    if (b.dataset.qv === 'f') { q.f = !q.f; render(); return; }
+    if (!HM.test(h)) { micMsg(L("Indique l'heure de la miction avant de choisir le volume.", "Indiquez l'heure de la miction avant de choisir le volume.")); $('mi-qh').focus(); return; }
     micQuick = null;
-    if (b.dataset.qv === 'x') { micMsg(''); render(); openMic(-1, { u: q.u, h: h }); return; }
+    if (b.dataset.qv === 'x') { micMsg(''); render(); openMic(-1, { u: q.u, f: q.f, h: h }); return; }
     v = +b.dataset.qv;
-    micEdit(function (x) { x.mic.push({ h: h, v: v, u: q.u, f: false }); }, q.d);
-    micMsg('Miction de ' + h + ' enregistrée : ' + v + ' ml.');
+    micEdit(function (x) { x.mic.push({ h: h, v: v, u: q.u, f: !!q.f }); }, q.d);
+    micMsg('Miction de ' + h + ' enregistrée : ' + v + ' ml' + (q.f ? ', avec fuite.' : '.'));
+  });
+  $('mi-fav').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-fav]'), k, h, v;
+    if (!b) return;
+    k = b.dataset.fav;
+    if (cur !== today()) { openBu(-1, k); return; }
+    h = nowHM(); v = dml(k);
+    edit(function (x) {
+      if (x.bu.length >= 40 || (x.drinks[k] || 0) >= 99) return;
+      x.drinks[k] = (x.drinks[k] || 0) + 1;
+      x.bu.push({ h: h, k: k, v: v });
+      if (metrics(x).water >= 1) x.acts.eau = true;
+    });
+    micMsg(dname(k) + ', ' + v + ' ml, à ' + h + L('. Touche la ligne pour corriger.', '. Touchez la ligne pour corriger.'));
   });
   $('e-cancel').addEventListener('click', closeEditor);
   $('nuit').addEventListener('click', function (ev) {
@@ -3401,7 +3716,10 @@ button.mi-tr{cursor:pointer}
   function bkShow(s) { var m = $('bk-msg'); m.hidden = false; m.textContent = s; }
   $('bk-export').addEventListener('click', function () {
     var name = 'ozen-sauvegarde-' + today() + '.json', a;
-    var data = JSON.stringify({ app: 'ozen', version: 1, exported: new Date().toISOString(), days: days, settings: S, carnet: C });
+    var data;
+    setSettings(function (s) { s.bk = Date.now(); s.bkz = 0; });
+    data = JSON.stringify({ app: 'ozen', version: 1, exported: new Date().toISOString(), days: days, settings: S, carnet: C });
+    render();
     if (dl) {
       dl.save({ filename: name, data: data }).then(function () { bkShow('Sauvegarde exportée.'); }, function (e) {
         var code = e && e.code;
@@ -3466,6 +3784,13 @@ button.mi-tr{cursor:pointer}
   $('rep-close2').addEventListener('click', closePop);
   $('reperes-pop').addEventListener('click', function (ev) { if (ev.target === $('reperes-pop')) closePop(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePop(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeInfo(); });
+  $('info-close').addEventListener('click', closeInfo);
+  $('info-pop').addEventListener('click', function (ev) { if (ev.target === $('info-pop')) closeInfo(); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-info]');
+    if (b) { ev.preventDefault(); openInfo(b.dataset.info, b); }
+  });
   $('e-del').addEventListener('click', deleteEditor);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('editor').hidden) closeEditor(); });
   $('res-pdf').addEventListener('click', function () {
