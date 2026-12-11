@@ -265,7 +265,9 @@ select.inp{appearance:auto}
       <div class="drink" data-drink="soda" data-lvl="2"><span class="dn"><b>Limonade sucrée</b><small>verre de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une limonade sucrée" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une limonade sucrée">+</button></span></div>
       <div class="drink" data-drink="agrumes" data-lvl="2"><span class="dn"><b>Jus d'agrumes</b><small>verre de 20 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un jus d'agrumes" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un jus d'agrumes">+</button></span></div>
       <div class="drink" data-drink="bierena" data-lvl="2"><span class="dn"><b>Bière sans alcool</b><small>33 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une bière sans alcool" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une bière sans alcool">+</button></span></div>
+      <div class="drink" data-drink="espresso" data-lvl="2"><span class="dn"><b>Espresso</b><small>tasse de 4 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un espresso" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un espresso">+</button></span></div>
       <div class="drink" data-drink="energie" data-lvl="3"><span class="dn"><b>Boisson énergisante</b><small>canette de 25 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une boisson énergisante" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une boisson énergisante">+</button></span></div>
+      <div class="drink" data-drink="cafetasse" data-lvl="3"><span class="dn"><b>Café</b><small>tasse de 15 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un café" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un café">+</button></span></div>
       <div class="drink" data-drink="alcool" data-lvl="3"><span class="dn"><b>Alcool</b><small>1 verre</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un verre d'alcool" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un verre d'alcool">+</button></span></div>
       <div class="drink" data-drink="biere" data-lvl="3"><span class="dn"><b>Bière</b><small>33 cl</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer une bière" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter une bière">+</button></span></div>
       <div class="drink" data-drink="vin" data-lvl="3"><span class="dn"><b>Vin</b><small>1 verre</small></span><span class="step"><button class="sb" type="button" data-act="minus" aria-label="Retirer un verre de vin" disabled>−</button><span class="cnt num">0</span><button class="sb plus" type="button" data-act="plus" aria-label="Ajouter un verre de vin">+</button></span></div>
@@ -789,7 +791,9 @@ button.mi-tr{cursor:pointer}
     <label class="sw"><span><b>Limonade sucrée</b><small>Verre de 25 cl</small></span><input type="checkbox" id="d-soda" data-drinksw="soda"></label>
     <label class="sw"><span><b>Jus d'agrumes</b><small>Verre de 20 cl</small></span><input type="checkbox" id="d-agrumes" data-drinksw="agrumes"></label>
     <label class="sw"><span><b>Bière sans alcool</b><small>33 cl</small></span><input type="checkbox" id="d-bierena" data-drinksw="bierena"></label>
+    <label class="sw"><span><b>Espresso</b><small>Tasse de 4 cl</small></span><input type="checkbox" id="d-espresso" data-drinksw="espresso" checked></label>
     <label class="sw"><span><b>Boisson énergisante</b><small>Canette de 25 cl</small></span><input type="checkbox" id="d-energie" data-drinksw="energie" checked></label>
+    <label class="sw"><span><b>Café</b><small>Tasse de 15 cl</small></span><input type="checkbox" id="d-cafetasse" data-drinksw="cafetasse" checked></label>
     <label class="sw"><span><b>Alcool</b><small>1 verre</small></span><input type="checkbox" id="d-alcool" data-drinksw="alcool" checked></label>
     <label class="sw"><span><b>Bière</b><small>33 cl</small></span><input type="checkbox" id="d-biere" data-drinksw="biere"></label>
     <label class="sw"><span><b>Vin</b><small>1 verre</small></span><input type="checkbox" id="d-vin" data-drinksw="vin"></label>
@@ -1115,7 +1119,11 @@ button.mi-tr{cursor:pointer}
     soda: { lvl: 2 },
     agrumes: { lvl: 2 },
     bierena: { lvl: 2 },
+    espresso: { lvl: 2 },
     energie: { lvl: 3 },
+    cafetasse: { lvl: 3 },
+    /* boisson saisie à la main dans le calendrier mictionnel : nom libre, sans niveau d'irritation */
+    autre: { lvl: 0, free: 1 },
     alcool: { lvl: 3, alc: 1 },
     biere: { lvl: 3, alc: 1 },
     vin: { lvl: 3, alc: 1 },
@@ -1124,7 +1132,7 @@ button.mi-tr{cursor:pointer}
     the: { old: 1 }, coca: { old: 1 }, pepsi: { old: 1 }, mate: { old: 1 }, cafe: { old: 1 }, redbull: { old: 1 }, monster: { old: 1 }
   };
   /* Boissons que l'on peut afficher ou masquer dans le suivi, avec leur état par défaut */
-  var DSHOW = { eau: true, gaz: true, tisane: false, lait: false, vegetal: false, eauaro: false, sirop: true, siropsucre: false, cocasc: true, sodazero: false, jus: false, smoothie: false, isoton: false, soda: false, agrumes: false, bierena: false, energie: true, alcool: true, biere: false, vin: false, fort: false };
+  var DSHOW = { eau: true, gaz: true, tisane: false, lait: false, vegetal: false, eauaro: false, sirop: true, siropsucre: false, cocasc: true, sodazero: false, jus: false, smoothie: false, isoton: false, soda: false, agrumes: false, bierena: false, espresso: true, energie: true, cafetasse: true, alcool: true, biere: false, vin: false, fort: false };
   var HABITS = ['fibres', 'wc', 'pipi', 'marche', 'pauses', 'souffle', 'etire'];
   var TRANSIT = ['facile', 'difficile', 'aucune'];
   var VIEWS = ['accueil', 'suivi', 'mictions', 'exercices', 'progres', 'medecins', 'resume', 'reglages'];
@@ -1261,7 +1269,11 @@ button.mi-tr{cursor:pointer}
     });
     /* boissons horodatées du calendrier : heure, type, volume en ml. Jamais plus nombreuses que le compteur du type */
     if (Array.isArray(v.bu)) v.bu.slice(0, 40).forEach(function (b) {
-      if (b && typeof b.h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.h) && typeof b.k === 'string' && DRINKS[b.k] && typeof b.v === 'number' && b.v >= 1 && b.v <= 3000) x.bu.push({ h: b.h, k: b.k, v: Math.round(b.v) });
+      if (b && typeof b.h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.h) && typeof b.k === 'string' && DRINKS[b.k] && typeof b.v === 'number' && b.v >= 1 && b.v <= 3000) {
+        var e = { h: b.h, k: b.k, v: Math.round(b.v) };
+        if (b.k === 'autre' && typeof b.n === 'string' && b.n.trim()) e.n = b.n.trim().slice(0, 40);
+        x.bu.push(e);
+      }
     });
     trimBu(x);
     if (typeof v.lev === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.lev)) x.lev = v.lev;
@@ -1717,10 +1729,11 @@ button.mi-tr{cursor:pointer}
   }
   function nowHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
   /* Volume par défaut d'une boisson, en ml : propositions de l'appli, modifiables à chaque saisie */
-  var DML = { eau: 250, gaz: 250, tisane: 200, lait: 200, vegetal: 200, eauaro: 250, sirop: 250, siropsucre: 250, cocasc: 330, sodazero: 330, jus: 200, smoothie: 250, isoton: 500, soda: 330, agrumes: 200, bierena: 330, energie: 250, alcool: 150, biere: 330, vin: 100, fort: 50, the: 200, coca: 330, pepsi: 330, mate: 330, cafe: 100, redbull: 250, monster: 500 };
+  var DML = { eau: 250, gaz: 250, tisane: 200, lait: 200, vegetal: 200, eauaro: 250, sirop: 250, siropsucre: 250, cocasc: 330, sodazero: 330, jus: 200, smoothie: 250, isoton: 500, soda: 330, agrumes: 200, bierena: 330, espresso: 40, energie: 250, cafetasse: 150, autre: 250, alcool: 150, biere: 330, vin: 100, fort: 50, the: 200, coca: 330, pepsi: 330, mate: 330, cafe: 100, redbull: 250, monster: 500 };
   var DOLD = { the: 'Thé', coca: 'Coca', pepsi: 'Pepsi', mate: 'Maté', cafe: 'Café', redbull: 'Boisson énergisante', monster: 'Boisson énergisante' };
   function dml(k) { return DML[k] || 250; }
-  function dname(k) { var n = document.querySelector('.drink[data-drink="' + k + '"] b'); return n ? n.textContent : (DOLD[k] || 'Boisson'); }
+  function bname(b) { return b.k === 'autre' ? (b.n || 'Autre boisson') : dname(b.k); }
+  function dname(k) { var n = document.querySelector('.drink[data-drink="' + k + '"] b'); return n ? n.textContent : (k === 'autre' ? 'Autre boisson' : DOLD[k] || 'Boisson'); }
   function fmtDay(d) { var p = parse(d); return ['di', 'lu', 'ma', 'me', 'je', 've', 'sa'][p.getDay()] + ' ' + pad(p.getDate()) + '.' + pad(p.getMonth() + 1) + '.'; }
   function fmtMl(n) { n = Math.round(n); return n >= 1000 ? Math.floor(n / 1000) + ' ' + ('00' + (n % 1000)).slice(-3) : String(n); }
   /* Une boisson horodatée compte aussi dans le compteur du Suivi : on retire les plus récentes si le compteur a baissé */
@@ -1770,7 +1783,7 @@ button.mi-tr{cursor:pointer}
       b.appendChild(cell(r.h));
       if (r.b) {
         b.dataset.buidx = r.i; b.setAttribute('aria-label', 'Modifier la boisson de ' + r.h);
-        b.appendChild(cell(fmtMl(r.b.v) + ' ml', dname(r.b.k))); b.appendChild(cell('', ''));
+        b.appendChild(cell(fmtMl(r.b.v) + ' ml', bname(r.b))); b.appendChild(cell('', ''));
       } else {
         b.dataset.micidx = r.i; b.setAttribute('aria-label', 'Modifier la miction de ' + r.h);
         b.appendChild(cell('', '')); b.appendChild(cell(r.m.v !== null ? fmtMl(r.m.v) + ' ml' : 'non mesuré', micFlags(x, r.m)));
@@ -1799,7 +1812,7 @@ button.mi-tr{cursor:pointer}
   }
   /* Saisie d'une boisson horodatée : elle s'ajoute aussi au compteur de son type dans le Suivi */
   function openBu(idx) {
-    var x = days[cur] || blank(cur), b = idx >= 0 ? x.bu[idx] : null, box = $('e-fields'), h, sel, v, k, o, auto = !b;
+    var x = days[cur] || blank(cur), b = idx >= 0 ? x.bu[idx] : null, box = $('e-fields'), h, sel, v, k, o, nm, nl, auto = !b;
     if (idx >= 0 && !b) return;
     ed = { kind: 'bu', id: b ? 'b' + idx : null, idx: idx, day: cur, armed: false };
     $('e-title').textContent = (b ? 'Modifier ' : 'Ajouter ') + 'une boisson';
@@ -1808,28 +1821,37 @@ button.mi-tr{cursor:pointer}
     h = document.createElement('input'); h.type = 'time';
     field('e-h', 'Heure', h).value = b ? b.h : (cur === today() ? nowHM() : '');
     sel = document.createElement('select');
-    for (k in DRINKS) if ((S.drinks[k] && !DRINKS[k].old) || (b && b.k === k)) { o = mk('option', '', dname(k)); o.value = k; sel.appendChild(o); }
+    for (k in DRINKS) if (!DRINKS[k].free && ((S.drinks[k] && !DRINKS[k].old) || (b && b.k === k))) { o = mk('option', '', dname(k)); o.value = k; sel.appendChild(o); }
+    o = mk('option', '', 'Autre boisson (saisie libre)'); o.value = 'autre'; sel.appendChild(o);
     field('e-k', 'Boisson', sel).value = b ? b.k : 'eau';
+    nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 40; nm.autocomplete = 'off'; nm.placeholder = 'Par exemple : kombucha, bouillon, chocolat chaud';
+    field('e-n', 'Nom de la boisson', nm).value = b && b.n ? b.n : '';
+    nl = box.querySelector('label[for="e-n"]');
+    function free() { nm.hidden = nl.hidden = sel.value !== 'autre'; }
+    free();
     v = document.createElement('input'); v.type = 'number'; v.min = 10; v.max = 3000; v.step = 1; v.inputMode = 'numeric';
     field('e-v', 'Volume en ml', v).value = b ? b.v : dml('eau');
     v.addEventListener('input', function () { auto = false; });
-    sel.addEventListener('change', function () { if (auto) v.value = dml(sel.value); });
+    sel.addEventListener('change', function () { if (auto) v.value = dml(sel.value); free(); if (sel.value === 'autre') nm.focus(); });
     $('e-del').hidden = !b; $('e-del').textContent = 'Supprimer';
     $('e-err').hidden = true;
     $('editor').hidden = false; $('editor').scrollTop = 0;
     if (!b && !h.value) h.focus();
   }
   function saveBu() {
-    var h = $('e-h').value, k = $('e-k').value, v = Math.round(+$('e-v').value), idx = ed.idx, d = ed.day;
+    var h = $('e-h').value, k = $('e-k').value, v = Math.round(+$('e-v').value), idx = ed.idx, d = ed.day, nm = $('e-n').value.replace(/\s+/g, ' ').trim().slice(0, 40);
     function err(s) { $('e-err').hidden = false; $('e-err').textContent = s; }
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) { err('Champ à remplir : Heure.'); return; }
     if (!DRINKS[k]) { err('Champ à remplir : Boisson.'); return; }
+    if (k === 'autre' && !nm) { err('Champ à remplir : Nom de la boisson.'); return; }
     if (!(v >= 10 && v <= 3000)) { err('Volume : un nombre entre 10 et 3000 ml.'); return; }
     edit(function (x) {
       var old = idx >= 0 ? x.bu[idx] : null;
       if (old && old.k !== k) { if (x.drinks[old.k] > 1) x.drinks[old.k]--; else delete x.drinks[old.k]; }
       if (!old || old.k !== k) x.drinks[k] = Math.min(99, (x.drinks[k] || 0) + 1);
-      if (old) x.bu[idx] = { h: h, k: k, v: v }; else x.bu.push({ h: h, k: k, v: v });
+      var it = { h: h, k: k, v: v };
+      if (k === 'autre') it.n = nm;
+      if (old) x.bu[idx] = it; else x.bu.push(it);
       if (metrics(x).water >= 1 && d === today()) x.acts.eau = true;
     }, d);
     micMsg('');
@@ -1908,7 +1930,7 @@ button.mi-tr{cursor:pointer}
       band[rows.length] = true;
       rows.push([lab]);
       micTimeline(x).forEach(function (e) {
-        if (e.b) rows.push([e.h, dname(e.b.k), fmtMl(e.b.v), '', '']);
+        if (e.b) rows.push([e.h, bname(e.b), fmtMl(e.b.v), '', '']);
         else rows.push([e.h, '', '', e.m.v !== null ? fmtMl(e.m.v) : '–', [e.m.v === null ? 'volume non noté' : '', micFlags(x, e.m)].filter(function (p) { return !!p; }).join(' · ')]);
       });
       bs.loose.forEach(function (o) { rows.push(['–', o.n + ' × ' + dname(o.k), fmtMl(o.v), '', 'sans heure']); });
